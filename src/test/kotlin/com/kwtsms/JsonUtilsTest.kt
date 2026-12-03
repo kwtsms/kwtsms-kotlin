@@ -137,6 +137,14 @@ class JsonUtilsTest {
         assertTrue(items.isEmpty())
     }
 
+    // 2026-12-03 21:56 +03: offline: a decimal points-charged survives parse + conversion (#2172)
+    @Test
+    fun `points-charged decimal is kept`() {
+        @Suppress("UNCHECKED_CAST")
+        val result = JsonUtils.parseJson("""{"result":"OK","numbers":1,"points-charged":1.5,"balance-after":10.5}""") as Map<String, Any?>
+        assertEquals(1.5, KwtSMS("kotlin_username", "kotlin_password", logFile = "").asDouble(result["points-charged"]))
+    }
+
     @Test
     fun `parseJson - send response format`() {
         val json = """{"result":"OK","msg-id":"abc123","numbers":1,"points-charged":1,"balance-after":180,"unix-timestamp":1684763355}"""

@@ -182,7 +182,7 @@ val result = sms.send("965XXXXXXXX", "Hello!", "MY-SENDER")
 | `result` | `String` | `"OK"` or `"ERROR"` |
 | `msgId` | `String?` | Message ID (save for status/DLR lookups) |
 | `numbers` | `Int?` | Count of numbers accepted |
-| `pointsCharged` | `Int?` | Credits consumed |
+| `pointsCharged` | `Double?` | Credits consumed |
 | `balanceAfter` | `Double?` | Balance after send (save to avoid extra API calls) |
 | `unixTimestamp` | `Long?` | Server timestamp (GMT+3, not UTC) |
 | `code` | `String?` | Error code (e.g., `"ERR003"`) |

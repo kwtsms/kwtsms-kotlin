@@ -24,7 +24,7 @@ data class SendResult(
     val result: String,
     val msgId: String? = null,
     val numbers: Int? = null,
-    val pointsCharged: Int? = null,
+    val pointsCharged: Double? = null, // 2026-12-03 21:56 +03: Int? -> Double?, keep decimal credits (#2172)
     val balanceAfter: Double? = null,
     val unixTimestamp: Long? = null,
     val code: String? = null,
@@ -50,7 +50,7 @@ data class BulkSendResult(
     val bulk: Boolean = true,
     val batches: Int = 0,
     val numbers: Int = 0,
-    val pointsCharged: Int = 0,
+    val pointsCharged: Double = 0.0, // 2026-12-03 21:56 +03: Int -> Double, keep decimal credits (#2172)
     val balanceAfter: Double? = null,
     val unixTimestamp: Long? = null,
     val msgIds: List<String> = emptyList(),

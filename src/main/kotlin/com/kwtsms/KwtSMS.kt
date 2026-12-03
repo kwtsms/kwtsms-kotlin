@@ -271,7 +271,7 @@ class KwtSMS(
                     result = "OK",
                     msgId = response["msg-id"]?.toString(),
                     numbers = asInt(response["numbers"]),
-                    pointsCharged = asInt(response["points-charged"]),
+                    pointsCharged = asDouble(response["points-charged"]), // 2026-12-03 21:56 +03: asInt -> asDouble (#2172)
                     balanceAfter = balanceAfter,
                     unixTimestamp = asLong(response["unix-timestamp"]),
                     invalid = invalidEntries
@@ -351,7 +351,7 @@ class KwtSMS(
         val msgIds = mutableListOf<String>()
         val batchErrors = mutableListOf<BatchError>()
         var totalNumbers = 0
-        var totalPoints = 0
+        var totalPoints = 0.0 // 2026-12-03 21:56 +03: Double, keep decimal credits (#2172)
         var lastBalance: Double? = null
         var lastTimestamp: Long? = null
         var lastAction: String? = null
@@ -371,7 +371,7 @@ class KwtSMS(
             if (result.result == "OK") {
                 result.msgId?.let { msgIds.add(it) }
                 totalNumbers += result.numbers ?: 0
-                totalPoints += result.pointsCharged ?: 0
+                totalPoints += result.pointsCharged ?: 0.0 // 2026-12-03 21:56 +03: Double (#2172)
                 if (result.balanceAfter != null) lastBalance = result.balanceAfter
                 if (result.unixTimestamp != null) lastTimestamp = result.unixTimestamp
             } else {
@@ -657,7 +657,8 @@ class KwtSMS(
     // Helpers
     // ──────────────────────────────────────────────
 
-    private fun asDouble(value: Any?): Double? {
+    // 2026-12-03 21:56 +03: internal (was private) so the unit test can call it (#2172)
+    internal fun asDouble(value: Any?): Double? {
         return when (value) {
             is Number -> value.toDouble()
             is String -> value.toDoubleOrNull()
