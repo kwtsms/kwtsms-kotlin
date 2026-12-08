@@ -70,6 +70,13 @@ class KwtSMS(
         }
 
         /**
+         * 2026-12-08 14:26 +03: KWTSMS_TEST_MODE accepts 1, true, yes, on (case-insensitive, trimmed).
+         * Why: only "1" was accepted, so KWTSMS_TEST_MODE=true sent LIVE SMS. #2172
+         */
+        internal fun parseTestMode(value: String?): Boolean =
+            value?.trim()?.lowercase() in setOf("1", "true", "yes", "on")
+
+        /**
          * Create a KwtSMS client from environment variables and/or .env file.
          *
          * Reads: KWTSMS_USERNAME, KWTSMS_PASSWORD, KWTSMS_SENDER_ID, KWTSMS_TEST_MODE, KWTSMS_LOG_FILE.
@@ -88,7 +95,7 @@ class KwtSMS(
             val username = resolve("KWTSMS_USERNAME")
             val password = resolve("KWTSMS_PASSWORD")
             val senderId = resolve("KWTSMS_SENDER_ID", "KWT-SMS")
-            val testMode = resolve("KWTSMS_TEST_MODE", "0") == "1"
+            val testMode = parseTestMode(resolve("KWTSMS_TEST_MODE", "0")) // 2026-12-08 14:26 +03: was == "1" only, so true sent live. #2172
             val logFile = resolve("KWTSMS_LOG_FILE", "kwtsms.log")
 
             return KwtSMS(

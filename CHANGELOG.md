@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Error codes ERR034, ERR035, ERR036.
+
 ### Fixed
+- KWTSMS_TEST_MODE=true now turns test mode on (before, only 1 did; true sent live). Also accepts yes and on, any case.
 - Decimal credit values (for example 1.5) in `points-charged` are now kept instead of truncated. `SendResult.pointsCharged` changed from `Int?` to `Double?` and `BulkSendResult.pointsCharged` from `Int` to `Double`; update code that assigns them to an Int.
 
 ## [0.2.0] - 2026-11-06

@@ -85,7 +85,7 @@ Create a `.env` file in your project root:
 KWTSMS_USERNAME=kotlin_username
 KWTSMS_PASSWORD=kotlin_password
 KWTSMS_SENDER_ID=YOUR-SENDERID
-KWTSMS_TEST_MODE=1
+KWTSMS_TEST_MODE=1                # 1 (or true) = test mode
 KWTSMS_LOG_FILE=kwtsms.log
 ```
 

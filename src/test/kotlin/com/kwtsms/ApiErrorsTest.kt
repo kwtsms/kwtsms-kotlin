@@ -64,6 +64,7 @@ class ApiErrorsTest {
             "ERR019", "ERR020", "ERR021", "ERR022", "ERR023",
             "ERR024", "ERR025", "ERR026", "ERR027", "ERR028",
             "ERR029", "ERR030", "ERR031", "ERR032", "ERR033",
+            "ERR034", "ERR035", "ERR036", // 2026-12-08 14:26 +03: #2172
             "ERR_INVALID_INPUT"
         )
         for (code in expectedCodes) {
