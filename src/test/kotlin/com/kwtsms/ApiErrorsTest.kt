@@ -13,8 +13,9 @@ class ApiErrorsTest {
     // ──────────────────────────────────────────────
 
     @Test
-    fun `API_ERRORS has exactly 29 entries`() {
-        assertEquals(29, API_ERRORS.size)
+    fun `API_ERRORS has exactly 32 entries`() {
+        // 2026-12-08 14:32 +03: ERR034-ERR036 added, 29 -> 32, #2172
+        assertEquals(32, API_ERRORS.size)
     }
 
     @Test
