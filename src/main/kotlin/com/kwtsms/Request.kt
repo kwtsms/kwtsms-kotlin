@@ -260,6 +260,22 @@ internal object ApiRequest {
     private const val MAX_RESPONSE_SIZE = 1_048_576 // 1 MB
 
     /**
+     * Sets each plain credit key to its *-exact value when that is a number; the *-exact keys stay.
+     * Returns the same map when no *-exact key is present.
+     * 2026-12-09 15:36 +03: prefer *-exact credit fields (#2172)
+     */
+    fun preferExactCredits(parsed: Map<String, Any?>): Map<String, Any?> {
+        val keys = listOf("available", "purchased", "points-charged", "balance-after")
+        if (keys.none { parsed["$it-exact"] is Number }) return parsed
+        val out = LinkedHashMap(parsed)
+        for (k in keys) {
+            val exact = parsed["$k-exact"]
+            if (exact is Number) out[k] = exact
+        }
+        return out
+    }
+
+    /**
      * Make a POST request to a kwtSMS API endpoint.
      *
      * @param endpoint API endpoint name (e.g., "send", "balance")
@@ -334,7 +350,7 @@ internal object ApiRequest {
             val isOk = parsed["result"]?.toString() == "OK"
             Logger.writeLog(logFile, endpoint, payload, responseBody, isOk)
 
-            return parsed
+            return preferExactCredits(parsed) // 2026-12-09 15:36 +03: prefer *-exact credit fields (#2172)
         } catch (e: SocketTimeoutException) {
             Logger.writeLog(logFile, endpoint, payload, responseBody, false, "Request timed out after ${TIMEOUT_MS}ms")
             throw ApiException("Request timed out after ${TIMEOUT_MS}ms")

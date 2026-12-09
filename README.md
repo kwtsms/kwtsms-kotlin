@@ -190,6 +190,8 @@ val result = sms.send("965XXXXXXXX", "Hello!", "MY-SENDER")
 | `action` | `String?` | Developer-friendly guidance |
 | `invalid` | `List<InvalidEntry>` | Numbers that failed local validation |
 
+Credit values (`pointsCharged`, `balanceAfter`, balance) use the exact decimal values when the API sends them.
+
 ### `sendBulk(mobiles, message, sender?)`
 
 Send to >200 numbers with automatic batching.
