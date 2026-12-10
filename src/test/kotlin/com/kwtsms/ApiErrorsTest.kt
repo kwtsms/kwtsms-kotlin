@@ -13,8 +13,10 @@ class ApiErrorsTest {
     // ──────────────────────────────────────────────
 
     @Test
-    fun `API_ERRORS has exactly 29 entries`() {
-        assertEquals(29, API_ERRORS.size)
+    fun `API_ERRORS has exactly 32 entries`() {
+        // 2026-12-08 14:32 +03: ERR034-ERR036 added, 29 -> 32, #2172
+        // 2026-12-10 10:13 +03: ERR037 added, 32 -> 33, #466
+        assertEquals(33, API_ERRORS.size)
     }
 
     @Test
@@ -64,6 +66,7 @@ class ApiErrorsTest {
             "ERR019", "ERR020", "ERR021", "ERR022", "ERR023",
             "ERR024", "ERR025", "ERR026", "ERR027", "ERR028",
             "ERR029", "ERR030", "ERR031", "ERR032", "ERR033",
+            "ERR034", "ERR035", "ERR036", "ERR037", // 2026-12-08 14:26 +03: #2172; ERR037 2026-12-10 10:13 +03: #466
             "ERR_INVALID_INPUT"
         )
         for (code in expectedCodes) {

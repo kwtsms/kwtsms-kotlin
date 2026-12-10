@@ -34,6 +34,12 @@ val API_ERRORS: Map<String, String> = mapOf(
     "ERR031" to "Message rejected: bad language detected.",
     "ERR032" to "Message rejected: spam detected.",
     "ERR033" to "No active coverage found. Contact kwtSMS support.",
+    // 2026-12-08 14:26 +03: ERR034-ERR036 added from the API documentation (#sec-errors), #2172.
+    "ERR034" to "Your IP is a banned proxy or VPN. Send from a normal connection.",
+    "ERR035" to "Daily international SMS limit reached.",
+    "ERR036" to "Emoji are not supported.",
+    // 2026-12-10 10:13 +03: ERR037 added (HTTPS required, live 2027-01-01), #466.
+    "ERR037" to "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.",
     "ERR_INVALID_INPUT" to "One or more phone numbers are invalid. See details above."
 )
 
