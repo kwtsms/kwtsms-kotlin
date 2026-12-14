@@ -546,7 +546,7 @@ Call `coverage()` once at startup and cache the active prefixes. Before every se
 
 - Save `balanceAfter` from every send response to your database/cache
 - Set up low-balance alerts (e.g., below 50 credits)
-- Before bulk sends, estimate cost (recipients x pages) and warn if insufficient
+- Before bulk sends, estimate cost (recipients x pages) and warn if the saved balance is insufficient. Use the saved balance; do not call `balance()` before every send
 
 ## Examples
 
