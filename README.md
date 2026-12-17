@@ -52,7 +52,7 @@ In your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.kwtsms:kwtsms-kotlin:0.2.0")
+    implementation("com.github.kwtsms:kwtsms-kotlin:0.3.0")
 }
 ```
 
@@ -375,7 +375,7 @@ personal or customer data. Pass your own product token as `appName` to put it in
 
 ```kotlin
 val sms = KwtSMS(username, password, senderId = "MY-SENDER", appName = "my-shop/2.1.0")
-// User-Agent: my-shop/2.1.0 kwtsms-kotlin/0.2.0
+// User-Agent: my-shop/2.1.0 kwtsms-kotlin/0.3.0
 ```
 
 ## Error Handling
