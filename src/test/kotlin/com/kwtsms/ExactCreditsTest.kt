@@ -1,7 +1,5 @@
 /*
  * FILE:      src/test/kotlin/com/kwtsms/ExactCreditsTest.kt
- * CREATED:   2026-12-09 15:36 +03
- * TASK:      #2172
  * WHAT:      *-exact credit fields: the plain key takes the exact value; answers without them are unchanged.
  * WHY:       accounts with a credit factor above 1.00 get rounded plain fields plus decimal *-exact fields.
  */
@@ -18,7 +16,7 @@ class ExactCreditsTest {
         return ApiRequest.preferExactCredits(JsonUtils.parseJson(json) as Map<String, Any?>)
     }
 
-    // 2026-12-09 15:36 +03: prefer *-exact credit fields (#2172)
+    // prefer *-exact credit fields
     @Test
     fun `balance - exact wins`() {
         val r = load("{\"result\":\"OK\",\"available\":44,\"purchased\":0,\"available-exact\":44.5,\"purchased-exact\":0}")
@@ -27,7 +25,7 @@ class ExactCreditsTest {
         assertEquals(44.5, r["available-exact"].toString().toDouble())
     }
 
-    // 2026-12-09 15:36 +03: prefer *-exact credit fields (#2172)
+    // prefer *-exact credit fields
     @Test
     fun `send - exact wins`() {
         val r = load("{\"result\":\"OK\",\"numbers\":1,\"points-charged\":3,\"balance-after\":44," +
@@ -38,7 +36,7 @@ class ExactCreditsTest {
         assertEquals(2.5, sms.asDouble(r["points-charged-exact"]))
     }
 
-    // 2026-12-09 15:36 +03: prefer *-exact credit fields (#2172)
+    // prefer *-exact credit fields
     @Test
     fun `no exact keys - unchanged`() {
         val r = load("{\"result\":\"OK\",\"numbers\":1,\"points-charged\":3,\"balance-after\":44}")

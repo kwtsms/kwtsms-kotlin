@@ -6,9 +6,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// 2026-11-05 09:07 +03: Kuwait numbers come from KWTSMS_TEST_NUMBER via TestNumber (skips when unset);
+// Kuwait numbers come from KWTSMS_TEST_NUMBER via TestNumber (skips when unset);
 // pass-through values use the 965XXXXXXXX placeholder; other samples no longer embed the old Kuwait sample.
-// Why: the old hardcoded sample belongs to a real person. Task: int-testnumber
+// Why: the old hardcoded sample belongs to a real person.
 class PhoneUtilsTest {
 
     // ──────────────────────────────────────────────

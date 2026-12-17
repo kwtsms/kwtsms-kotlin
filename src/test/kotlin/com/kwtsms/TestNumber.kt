@@ -1,7 +1,5 @@
 /*
  * FILE:      src/test/kotlin/com/kwtsms/TestNumber.kt
- * CREATED:   2026-11-05 09:07 +03
- * TASK:      int-testnumber
  * AUTHOR:    M Alhassoun
  * WHAT:      Shared test helper: the test phone number and its format variants.
  * WHY:       Tests must not hardcode a phone number. The number comes from the

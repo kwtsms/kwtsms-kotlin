@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # 2026-11-08 00:33 +03: Boss 2026-11-08 00:32: test on JDK 17 and 21 only; the library still compiles for Java 8
-        # (jvmTarget 1.8), as kwtsms-java does. Unblocks Gradle 9 and JUnit 6. Task q-kotlin-jdk-matrix.
+        # test on JDK 17 and 21 only; the library still compiles for Java 8
+        # (jvmTarget 1.8), as kwtsms-java does. Unblocks Gradle 9 and JUnit 6.
         java: ['17', '21']
     steps:
       - uses: actions/checkout@v7
@@ -27,7 +27,7 @@ jobs:
           java-version: ${{ matrix.java }}
       - uses: gradle/actions/setup-gradle@v6
       - name: Run unit tests
-        # 2026-11-05 09:09 +03: tests read the test number from this secret and skip when unset. Task: int-testnumber
+        # tests read the test number from this secret and skip when unset.
         env:
           KWTSMS_TEST_NUMBER: ${{ secrets.KWTSMS_TEST_NUMBER }}
         run: ./gradlew test
@@ -53,5 +53,5 @@ jobs:
         env:
           KOTLIN_USERNAME: ${{ secrets.KOTLIN_USERNAME }}
           KOTLIN_PASSWORD: ${{ secrets.KOTLIN_PASSWORD }}
-          # 2026-11-05 09:09 +03: live sends go only to this number; skipped when unset. Task: int-testnumber
+          # live sends go only to this number; skipped when unset.
           KWTSMS_TEST_NUMBER: ${{ secrets.KWTSMS_TEST_NUMBER }}

@@ -17,12 +17,12 @@ import kotlin.test.assertTrue
  *
  * Requires KOTLIN_USERNAME and KOTLIN_PASSWORD environment variables.
  * Always uses testMode=true: no messages are delivered; delete the queued test messages from the
- * Sending Queue to release their held credits. (2026-10-22 15:36 +03: corrected, test sends hold credits.)
+ * Sending Queue to release their held credits. (Test sends hold credits.)
  * Skipped gracefully if credentials are not set.
  *
- * 2026-11-05 09:08 +03: every send goes only to KWTSMS_TEST_NUMBER (TestNumber helper,
+ * every send goes only to KWTSMS_TEST_NUMBER (TestNumber helper,
  * skips when unset), including the leading-zero case that used to send to a bare local number.
- * Why: the old hardcoded numbers belong to real people. Task: int-testnumber
+ * Why: the old hardcoded numbers belong to real people.
  */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
@@ -31,7 +31,7 @@ class IntegrationTest {
     private lateinit var sms: KwtSMS
     private var credentialsAvailable = false
 
-    // 2026-11-07 20:21 +03: pace live calls (security #946, incident 21445): the API bans bursts over about 8 calls in 10 s.
+    // pace live calls: the API bans bursts over about 8 calls in 10 s.
     // 2 s before each test keeps a CI run under the limit; nothing waits when credentials are absent.
     @BeforeEach
     fun pace() {
@@ -71,7 +71,7 @@ class IntegrationTest {
         assertTrue(result.balance!! >= 0, "Balance should be non-negative")
     }
 
-    // 2026-11-07 00:03 +03: wrong-credential test mocked; live failed logins trip the security log (task neg-auth-tests).
+    // wrong-credential test mocked; live failed logins trip the security log.
     // `verify - wrong credentials` removed: ERR003 handling is covered offline in ApiErrorsTest.kt
     // (`enrichError - adds action for known error code`, `API_ERRORS ERR003 mentions credentials`).
 

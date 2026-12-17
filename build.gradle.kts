@@ -34,8 +34,8 @@ tasks.test {
     useJUnitPlatform()
 }
 
-// 2026-11-05 14:20 +03: generate KwtSMS.VERSION from `version` above, so the User-Agent always carries the
-// build's real version and is never a hand-typed constant (#939).
+// generate KwtSMS.VERSION from `version` above, so the User-Agent always carries the
+// build's real version and is never a hand-typed constant.
 val generateVersionSource by tasks.registering {
     val outDir = layout.buildDirectory.dir("generated/kwtsms-version")
     val libVersion = project.version.toString()
@@ -80,7 +80,7 @@ publishing {
                 developers {
                     developer {
                         id.set("boxlinknet")
-                        // 2026-11-05 12:08 +03: author name Boxlink -> kwtSMS, owner decision 2026-11-05 00:34, int-license
+                        // author name Boxlink -> kwtSMS
                         name.set("kwtSMS")
                         url.set("https://www.kwtsms.com")
                     }

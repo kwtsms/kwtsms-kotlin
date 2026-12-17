@@ -262,7 +262,7 @@ internal object ApiRequest {
     /**
      * Sets each plain credit key to its *-exact value when that is a number; the *-exact keys stay.
      * Returns the same map when no *-exact key is present.
-     * 2026-12-09 15:36 +03: prefer *-exact credit fields (#2172)
+     * prefer *-exact credit fields
      */
     fun preferExactCredits(parsed: Map<String, Any?>): Map<String, Any?> {
         val keys = listOf("available", "purchased", "points-charged", "balance-after")
@@ -281,7 +281,7 @@ internal object ApiRequest {
      * @param endpoint API endpoint name (e.g., "send", "balance")
      * @param payload Request body as a map
      * @param logFile Path to JSONL log file (empty string to disable logging)
-     * @param userAgent User-Agent header (2026-11-05 14:20 +03: added, #939)
+     * @param userAgent User-Agent header
      * @return Parsed JSON response as a map
      * @throws ApiException on network or parsing errors
      */
@@ -300,7 +300,7 @@ internal object ApiRequest {
             connection.requestMethod = "POST"
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Accept", "application/json")
-            // 2026-11-05 14:20 +03: "kwtsms-kotlin/<version>", prefixed by the app token when given (#939).
+            // "kwtsms-kotlin/<version>", prefixed by the app token when given.
             connection.setRequestProperty("User-Agent", userAgent)
             connection.connectTimeout = TIMEOUT_MS
             connection.readTimeout = TIMEOUT_MS
@@ -350,7 +350,7 @@ internal object ApiRequest {
             val isOk = parsed["result"]?.toString() == "OK"
             Logger.writeLog(logFile, endpoint, payload, responseBody, isOk)
 
-            return preferExactCredits(parsed) // 2026-12-09 15:36 +03: prefer *-exact credit fields (#2172)
+            return preferExactCredits(parsed) // prefer *-exact credit fields
         } catch (e: SocketTimeoutException) {
             Logger.writeLog(logFile, endpoint, payload, responseBody, false, "Request timed out after ${TIMEOUT_MS}ms")
             throw ApiException("Request timed out after ${TIMEOUT_MS}ms")

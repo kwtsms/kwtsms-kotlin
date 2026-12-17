@@ -10,10 +10,10 @@ package com.kwtsms
  * @param password API password
  * @param senderId Sender ID (default: "KWT-SMS" for testing only)
  * @param testMode When true, messages enter the queue but are not delivered; their credits are held until you
- *   delete them from the Sending Queue in your kwtsms.com account (2026-10-22 15:36 +03: corrected, test sends are not free)
+ *   delete them from the Sending Queue in your kwtsms.com account (test sends are not free)
  * @param logFile Path to JSONL log file (empty string to disable logging)
  * @param appName Product token of the calling app or plugin, e.g. "kwtsms-wordpress/3.5.2", sent before the
- *   library token in the User-Agent (2026-11-05 14:20 +03: added for per-integration counts, #939)
+ *   library token in the User-Agent (added for per-integration counts)
  */
 class KwtSMS(
     private val username: String,
@@ -23,7 +23,7 @@ class KwtSMS(
     private val logFile: String = "kwtsms.log",
     appName: String = ""
 ) {
-    /** 2026-11-05 14:20 +03: keeps the 5-argument JVM constructor signature for existing Java callers (#939). */
+    /** keeps the 5-argument JVM constructor signature for existing Java callers. */
     constructor(
         username: String,
         password: String,
@@ -32,7 +32,7 @@ class KwtSMS(
         logFile: String
     ) : this(username, password, senderId, testMode, logFile, "")
 
-    /** The User-Agent this client sends: "[app token ]kwtsms-kotlin/<VERSION>" (2026-11-05 14:20 +03, #939). */
+    /** The User-Agent this client sends: "[app token ]kwtsms-kotlin/<VERSION>". */
     val userAgent: String = buildUserAgent(appName)
 
     @Volatile
@@ -50,14 +50,14 @@ class KwtSMS(
         private const val BATCH_DELAY_MS = 500L
         private val ERR013_RETRY_DELAYS = longArrayOf(30_000L, 60_000L, 120_000L)
 
-        /** Library version, sent in the User-Agent. Generated from build.gradle.kts (2026-11-05 14:20 +03, #939). */
+        /** Library version, sent in the User-Agent. Generated from build.gradle.kts. */
         const val VERSION: String = LIBRARY_VERSION
 
         /**
          * Build the User-Agent from an optional app token. The token is caller input, so control characters
          * (CR/LF would split the header) and non-ASCII characters are removed, whitespace runs become '-',
          * leading and trailing '-' are trimmed, and it is cut to 64 characters. Empty gives the library token only.
-         * 2026-11-05 14:20 +03: added for per-integration counts (#939).
+         * added for per-integration counts.
          */
         @JvmStatic
         @JvmOverloads
@@ -70,8 +70,8 @@ class KwtSMS(
         }
 
         /**
-         * 2026-12-08 14:26 +03: KWTSMS_TEST_MODE accepts 1, true, yes, on (case-insensitive, trimmed).
-         * Why: only "1" was accepted, so KWTSMS_TEST_MODE=true sent LIVE SMS. #2172
+         * KWTSMS_TEST_MODE accepts 1, true, yes, on (case-insensitive, trimmed).
+         * Why: only "1" was accepted, so KWTSMS_TEST_MODE=true sent LIVE SMS
          */
         internal fun parseTestMode(value: String?): Boolean =
             value?.trim()?.lowercase() in setOf("1", "true", "yes", "on")
@@ -95,7 +95,7 @@ class KwtSMS(
             val username = resolve("KWTSMS_USERNAME")
             val password = resolve("KWTSMS_PASSWORD")
             val senderId = resolve("KWTSMS_SENDER_ID", "KWT-SMS")
-            val testMode = parseTestMode(resolve("KWTSMS_TEST_MODE", "0")) // 2026-12-08 14:26 +03: was == "1" only, so true sent live. #2172
+            val testMode = parseTestMode(resolve("KWTSMS_TEST_MODE", "0")) // was == "1" only, so true sent live
             val logFile = resolve("KWTSMS_LOG_FILE", "kwtsms.log")
 
             return KwtSMS(
@@ -278,7 +278,7 @@ class KwtSMS(
                     result = "OK",
                     msgId = response["msg-id"]?.toString(),
                     numbers = asInt(response["numbers"]),
-                    pointsCharged = asDouble(response["points-charged"]), // 2026-12-03 21:56 +03: asInt -> asDouble (#2172)
+                    pointsCharged = asDouble(response["points-charged"]), // asInt -> asDouble
                     balanceAfter = balanceAfter,
                     unixTimestamp = asLong(response["unix-timestamp"]),
                     invalid = invalidEntries
@@ -358,7 +358,7 @@ class KwtSMS(
         val msgIds = mutableListOf<String>()
         val batchErrors = mutableListOf<BatchError>()
         var totalNumbers = 0
-        var totalPoints = 0.0 // 2026-12-03 21:56 +03: Double, keep decimal credits (#2172)
+        var totalPoints = 0.0 // Double, keep decimal credits
         var lastBalance: Double? = null
         var lastTimestamp: Long? = null
         var lastAction: String? = null
@@ -378,7 +378,7 @@ class KwtSMS(
             if (result.result == "OK") {
                 result.msgId?.let { msgIds.add(it) }
                 totalNumbers += result.numbers ?: 0
-                totalPoints += result.pointsCharged ?: 0.0 // 2026-12-03 21:56 +03: Double (#2172)
+                totalPoints += result.pointsCharged ?: 0.0 // Double
                 if (result.balanceAfter != null) lastBalance = result.balanceAfter
                 if (result.unixTimestamp != null) lastTimestamp = result.unixTimestamp
             } else {
@@ -664,7 +664,7 @@ class KwtSMS(
     // Helpers
     // ──────────────────────────────────────────────
 
-    // 2026-12-03 21:56 +03: internal (was private) so the unit test can call it (#2172)
+    // internal (was private) so the unit test can call it
     internal fun asDouble(value: Any?): Double? {
         return when (value) {
             is Number -> value.toDouble()
