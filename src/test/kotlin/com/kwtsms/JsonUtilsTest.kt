@@ -5,8 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// 2026-11-05 09:08 +03: echoed mobile values use the 965XXXXXXXX placeholder; the old sample
-// belongs to a real person. Task: int-testnumber
+// echoed mobile values use the 965XXXXXXXX placeholder; the old sample
+// belongs to a real person.
 class JsonUtilsTest {
 
     @Test
@@ -137,7 +137,7 @@ class JsonUtilsTest {
         assertTrue(items.isEmpty())
     }
 
-    // 2026-12-03 21:56 +03: offline: a decimal points-charged survives parse + conversion (#2172)
+    // offline: a decimal points-charged survives parse + conversion
     @Test
     fun `points-charged decimal is kept`() {
         @Suppress("UNCHECKED_CAST")

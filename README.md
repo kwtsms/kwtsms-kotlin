@@ -52,7 +52,7 @@ In your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.kwtsms:kwtsms-kotlin:0.2.0")
+    implementation("com.github.kwtsms:kwtsms-kotlin:0.3.0")
 }
 ```
 
@@ -85,7 +85,7 @@ Create a `.env` file in your project root:
 KWTSMS_USERNAME=kotlin_username
 KWTSMS_PASSWORD=kotlin_password
 KWTSMS_SENDER_ID=YOUR-SENDERID
-KWTSMS_TEST_MODE=1
+KWTSMS_TEST_MODE=1                # 1, true, yes or on (any case, spaces ignored) = test mode; any other value or unset = live
 KWTSMS_LOG_FILE=kwtsms.log
 ```
 
@@ -189,6 +189,8 @@ val result = sms.send("965XXXXXXXX", "Hello!", "MY-SENDER")
 | `description` | `String?` | Error description from API |
 | `action` | `String?` | Developer-friendly guidance |
 | `invalid` | `List<InvalidEntry>` | Numbers that failed local validation |
+
+Credit values (`pointsCharged`, `balanceAfter`, balance) use the exact decimal values when the API sends them.
 
 ### `sendBulk(mobiles, message, sender?)`
 
@@ -373,7 +375,7 @@ personal or customer data. Pass your own product token as `appName` to put it in
 
 ```kotlin
 val sms = KwtSMS(username, password, senderId = "MY-SENDER", appName = "my-shop/2.1.0")
-// User-Agent: my-shop/2.1.0 kwtsms-kotlin/0.2.0
+// User-Agent: my-shop/2.1.0 kwtsms-kotlin/0.3.0
 ```
 
 ## Error Handling
@@ -544,7 +546,7 @@ Call `coverage()` once at startup and cache the active prefixes. Before every se
 
 - Save `balanceAfter` from every send response to your database/cache
 - Set up low-balance alerts (e.g., below 50 credits)
-- Before bulk sends, estimate cost (recipients x pages) and warn if insufficient
+- Before bulk sends, estimate cost (recipients x pages) and warn if the saved balance is insufficient. Use the saved balance; do not call `balance()` before every send
 
 ## Examples
 

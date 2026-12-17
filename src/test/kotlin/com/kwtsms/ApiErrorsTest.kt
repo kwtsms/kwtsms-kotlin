@@ -13,8 +13,10 @@ class ApiErrorsTest {
     // ──────────────────────────────────────────────
 
     @Test
-    fun `API_ERRORS has exactly 29 entries`() {
-        assertEquals(29, API_ERRORS.size)
+    fun `API_ERRORS has exactly 32 entries`() {
+        // ERR034-ERR036 added, 29 -> 32
+        // ERR037 added, 32 -> 33
+        assertEquals(33, API_ERRORS.size)
     }
 
     @Test
@@ -49,7 +51,7 @@ class ApiErrorsTest {
     }
 
     @Test
-    // 2026-10-22 15:36 +03: ERR028 action no longer states a fixed 15 s window.
+    // ERR028 action no longer states a fixed 15 s window.
     fun `API_ERRORS ERR028 says too soon`() {
         val action = API_ERRORS["ERR028"]!!
         assertTrue(action.contains("too soon"))
@@ -64,6 +66,7 @@ class ApiErrorsTest {
             "ERR019", "ERR020", "ERR021", "ERR022", "ERR023",
             "ERR024", "ERR025", "ERR026", "ERR027", "ERR028",
             "ERR029", "ERR030", "ERR031", "ERR032", "ERR033",
+            "ERR034", "ERR035", "ERR036", "ERR037",
             "ERR_INVALID_INPUT"
         )
         for (code in expectedCodes) {
@@ -213,7 +216,7 @@ class ApiErrorsTest {
             "description" to "Rate limited"
         )
         val enriched = enrichError(response)
-        // 2026-10-22 15:36 +03: ERR028 action no longer states a fixed 15 s window.
+        // ERR028 action no longer states a fixed 15 s window.
         assertTrue(enriched["action"].toString().contains("too soon"))
     }
 

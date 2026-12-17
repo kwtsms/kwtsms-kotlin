@@ -1,7 +1,5 @@
 /*
  * FILE:      src/test/kotlin/com/kwtsms/UserAgentTest.kt
- * CREATED:   2026-11-05 14:20 +03
- * TASK:      #939 (int-measure-signups)
  * AUTHOR:    M Alhassoun
  * WHAT:      Unit tests for the User-Agent the client sends.
  * WHY:       kwtSMS counts accounts per integration from the User-Agent; it must be
