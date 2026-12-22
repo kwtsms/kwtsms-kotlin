@@ -2,7 +2,6 @@ package com.kwtsms
 
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -255,8 +254,8 @@ internal object JsonUtils {
  */
 internal object ApiRequest {
 
-    private const val BASE_URL = "https://www.kwtsms.com/API"
-    private const val TIMEOUT_MS = 15_000
+    const val BASE_URL = "https://www.kwtsms.com/API"
+    const val TIMEOUT_MS = 15_000
     private const val MAX_RESPONSE_SIZE = 1_048_576 // 1 MB
 
     /**
@@ -289,11 +288,18 @@ internal object ApiRequest {
         endpoint: String,
         payload: Map<String, Any?>,
         logFile: String = "",
-        userAgent: String = KwtSMS.buildUserAgent()
+        userAgent: String = KwtSMS.buildUserAgent(),
+        baseUrl: String = BASE_URL, // overridden only by tests
+        timeoutMs: Int = TIMEOUT_MS
     ): Map<String, Any?> {
-        val url = "$BASE_URL/$endpoint/"
+        val url = "$baseUrl/$endpoint/"
         val jsonBody = JsonUtils.toJson(payload)
         var responseBody = ""
+        val isSend = endpoint == "send"
+        // Once connected, a failed send may already be at the server.
+        var mayHaveSent = false
+        fun failure(message: String) =
+            if (mayHaveSent) UnknownOutcomeException(message) else ApiException(message)
 
         try {
             val connection = URL(url).openConnection() as HttpURLConnection
@@ -302,23 +308,33 @@ internal object ApiRequest {
             connection.setRequestProperty("Accept", "application/json")
             // "kwtsms-kotlin/<version>", prefixed by the app token when given.
             connection.setRequestProperty("User-Agent", userAgent)
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
+            connection.connectTimeout = timeoutMs
+            connection.readTimeout = timeoutMs
             connection.instanceFollowRedirects = false
             connection.doOutput = true
 
+            val bodyBytes = jsonBody.toByteArray(Charsets.UTF_8)
+            if (isSend) {
+                // Streaming mode stops the JDK from silently sending a POST a second time.
+                connection.setFixedLengthStreamingMode(bodyBytes.size)
+            }
+            // DNS, refused, connect timeout and TLS failures surface here, before anything is written.
+            connection.connect()
+            mayHaveSent = isSend
+
             // Write request body
-            OutputStreamWriter(connection.outputStream, Charsets.UTF_8).use { writer ->
-                writer.write(jsonBody)
-                writer.flush()
+            connection.outputStream.use { out ->
+                out.write(bodyBytes)
+                out.flush()
             }
 
             // Read response (including error responses: kwtSMS returns JSON in 4xx bodies)
             val stream = try {
                 connection.inputStream
-            } catch (_: Exception) {
-                connection.errorStream
+            } catch (e: Exception) {
+                connection.errorStream ?: if (isSend) throw e else null
             }
+            val status = if (isSend) connection.responseCode else 0
 
             responseBody = if (stream != null) {
                 BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
@@ -340,31 +356,47 @@ internal object ApiRequest {
 
             if (responseBody.isBlank()) {
                 Logger.writeLog(logFile, endpoint, payload, "", false, "Empty response")
-                throw ApiException("Empty response from API")
+                throw failure("Empty response from API")
             }
 
             @Suppress("UNCHECKED_CAST")
             val parsed = JsonUtils.parseJson(responseBody) as? Map<String, Any?>
-                ?: throw ApiException("Invalid JSON response")
+                ?: throw failure("Invalid JSON response")
+
+            if (isSend && !isClearAnswer(parsed, status)) {
+                val msg = if (status >= 500) "HTTP $status from API" else "Reply without a result"
+                Logger.writeLog(logFile, endpoint, payload, responseBody, false, msg)
+                throw failure(msg)
+            }
 
             val isOk = parsed["result"]?.toString() == "OK"
             Logger.writeLog(logFile, endpoint, payload, responseBody, isOk)
 
             return preferExactCredits(parsed) // prefer *-exact credit fields
         } catch (e: SocketTimeoutException) {
-            Logger.writeLog(logFile, endpoint, payload, responseBody, false, "Request timed out after ${TIMEOUT_MS}ms")
-            throw ApiException("Request timed out after ${TIMEOUT_MS}ms")
+            Logger.writeLog(logFile, endpoint, payload, responseBody, false, "Request timed out after ${timeoutMs}ms")
+            throw failure("Request timed out after ${timeoutMs}ms")
         } catch (e: ApiException) {
             throw e
         } catch (e: Exception) {
             val msg = e.message ?: "Unknown network error"
             Logger.writeLog(logFile, endpoint, payload, responseBody, false, msg)
-            throw ApiException("Network error: $msg")
+            throw failure("Network error: $msg")
         }
+    }
+
+    /** An ERR code is final at any status; OK or ERROR only below HTTP 500. */
+    private fun isClearAnswer(reply: Map<String, Any?>, status: Int): Boolean {
+        val result = reply["result"]?.toString()
+        if (result != "OK" && reply["code"]?.toString()?.startsWith("ERR") == true) return true
+        return status < 500 && (result == "OK" || result == "ERROR")
     }
 }
 
 /**
  * Exception for API communication errors.
  */
-class ApiException(message: String) : Exception(message)
+open class ApiException(message: String) : Exception(message)
+
+/** A send failed after the request may have reached kwtSMS; it may have been accepted. */
+internal class UnknownOutcomeException(message: String) : ApiException(message)

@@ -1,5 +1,9 @@
 package com.kwtsms
 
+/** Action text for the UNKNOWN_OUTCOME code, which the client sets when a send got no clear answer. */
+const val UNKNOWN_OUTCOME_ACTION: String = "The message may have been accepted. Check the Sending Queue or " +
+    "message reports in your kwtSMS account before you send it again."
+
 /**
  * Complete mapping of kwtSMS error codes to developer-friendly action messages.
  */

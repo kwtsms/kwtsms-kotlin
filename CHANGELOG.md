@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-10
+
+### Added
+- `UNKNOWN_OUTCOME` result code: a send that got no clear answer is now reported as unknown, so that you can check your account before you send it again. A send is never repeated automatically after it.
+- Optional client reference on `send()`, so that a repeated call does not send the same SMS twice.
+
 ## [0.3.1] - 2026-12-24
 
 ### Changed

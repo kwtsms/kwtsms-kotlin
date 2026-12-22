@@ -31,7 +31,12 @@ data class SendResult(
     val description: String? = null,
     val action: String? = null,
     val invalid: List<InvalidEntry> = emptyList()
-)
+) {
+    /** True when this OK is the stored result of an earlier send with the same clientRef; nothing was sent. */
+    // In the body so that the constructor and copy() signatures do not change.
+    var alreadySent: Boolean = false
+        internal set
+}
 
 /**
  * Per-batch error in bulk send.
