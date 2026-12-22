@@ -196,6 +196,8 @@ Credit values (`pointsCharged`, `balanceAfter`, balance) use the exact decimal v
 
 If a send may have reached kwtSMS but the answer was lost (read timeout, connection reset or closed, HTTP 5xx, empty or non-JSON reply), the code is `UNKNOWN_OUTCOME`. Check the Sending Queue or message reports in your account before you send again. The library never retries it. A network error without a code means the request never reached kwtSMS.
 
+When `send()` has more than 200 numbers and some batches fail, `errors` on the result lists each failed batch with its number, code and message. A batch is 200 of your valid numbers after duplicates are removed. Do not send the accepted batches again.
+
 You can give a send your own reference (`clientRef`, max 128 characters, up to 200 numbers per call). It is kept in this process only and never sent to the API:
 
 - the same reference after an OK or unknown result returns that result and sends nothing (`alreadySent` is true for a repeated OK);

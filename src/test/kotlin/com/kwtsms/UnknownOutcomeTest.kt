@@ -204,7 +204,28 @@ class UnknownOutcomeTest {
         assertEquals(1, (ApiRequest.post("balance", emptyMap(), baseUrl = base)["foo"] as Number).toInt())
     }
 
+    @Test
+    fun `unreadable reply names the HTTP status`() {
+        val sms = client(serve { n, _ -> http(502, if (n == 1) "<html>Bad Gateway</html>" else "") })
+        repeat(2) {
+            val r = sms.send(phone, "Hello")
+            assertEquals("UNKNOWN_OUTCOME", r.code)
+            assertEquals("kwtSMS gave an answer that could not be read (HTTP 502)", r.description)
+        }
+        assertEquals(2, requests.size)
+    }
+
     // bulk
+
+    @Test
+    fun `send of many numbers lists the failed batches`() {
+        val sms = client(serve { n, _ -> if (n == 2) null else http(200, ok) })
+        val r = sms.send(numbers(450), "Hello")
+        assertEquals("PARTIAL", r.result)
+        assertEquals(1, r.errors.size)
+        assertEquals(2, r.errors[0].batch)
+        assertEquals("UNKNOWN_OUTCOME", r.errors[0].code)
+    }
 
     private fun numbers(count: Int) = (1..count).map { (96550000000L + it).toString() }
 

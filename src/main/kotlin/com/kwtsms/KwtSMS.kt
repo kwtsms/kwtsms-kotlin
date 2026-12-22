@@ -300,7 +300,7 @@ class KwtSMS(
                 description = lost?.description ?: bulkResult.description,
                 action = if (lost != null) UNKNOWN_OUTCOME_ACTION else bulkResult.action,
                 invalid = bulkResult.invalid
-            )
+            ).also { it.errors = bulkResult.errors }
         }
 
         // Single batch send

@@ -331,10 +331,14 @@ internal object ApiRequest {
             // Read response (including error responses: kwtSMS returns JSON in 4xx bodies)
             val stream = try {
                 connection.inputStream
+            } catch (e: SocketTimeoutException) {
+                throw e
             } catch (e: Exception) {
-                connection.errorStream ?: if (isSend) throw e else null
+                // An error status with no body is an answer; no status at all is a broken connection.
+                connection.errorStream ?: if (isSend && connection.responseCode < 400) throw e else null
             }
-            val status = if (isSend) connection.responseCode else 0
+            val status = connection.responseCode
+            val unreadable = "kwtSMS gave an answer that could not be read (HTTP $status)"
 
             responseBody = if (stream != null) {
                 BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).use { reader ->
@@ -356,12 +360,15 @@ internal object ApiRequest {
 
             if (responseBody.isBlank()) {
                 Logger.writeLog(logFile, endpoint, payload, "", false, "Empty response")
-                throw failure("Empty response from API")
+                throw failure(unreadable)
             }
 
             @Suppress("UNCHECKED_CAST")
-            val parsed = JsonUtils.parseJson(responseBody) as? Map<String, Any?>
-                ?: throw failure("Invalid JSON response")
+            val parsed = runCatching { JsonUtils.parseJson(responseBody) }.getOrNull() as? Map<String, Any?>
+            if (parsed == null) {
+                Logger.writeLog(logFile, endpoint, payload, responseBody, false, unreadable)
+                throw failure(unreadable)
+            }
 
             if (isSend && !isClearAnswer(parsed, status)) {
                 val msg = if (status >= 500) "HTTP $status from API" else "Reply without a result"

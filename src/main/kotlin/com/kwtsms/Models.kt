@@ -36,6 +36,10 @@ data class SendResult(
     // In the body so that the constructor and copy() signatures do not change.
     var alreadySent: Boolean = false
         internal set
+
+    /** Failed batches of a send to more than 200 numbers (batch 1 is the first 200); empty otherwise. */
+    var errors: List<BatchError> = emptyList()
+        internal set
 }
 
 /**
