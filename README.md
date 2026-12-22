@@ -52,7 +52,7 @@ In your `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.kwtsms:kwtsms-kotlin:0.3.0")
+    implementation("com.github.kwtsms:kwtsms-kotlin:0.3.1")
 }
 ```
 
@@ -86,7 +86,7 @@ KWTSMS_USERNAME=kotlin_username
 KWTSMS_PASSWORD=kotlin_password
 KWTSMS_SENDER_ID=YOUR-SENDERID
 KWTSMS_TEST_MODE=1                # 1, true, yes or on (any case, spaces ignored) = test mode; any other value or unset = live
-KWTSMS_LOG_FILE=kwtsms.log
+KWTSMS_LOG_FILE=
 ```
 
 Environment variables take precedence over `.env` file values. Set `KWTSMS_TEST_MODE=0` when ready for production.
@@ -375,7 +375,7 @@ personal or customer data. Pass your own product token as `appName` to put it in
 
 ```kotlin
 val sms = KwtSMS(username, password, senderId = "MY-SENDER", appName = "my-shop/2.1.0")
-// User-Agent: my-shop/2.1.0 kwtsms-kotlin/0.3.0
+// User-Agent: my-shop/2.1.0 kwtsms-kotlin/0.3.1
 ```
 
 ## Error Handling
@@ -467,7 +467,7 @@ Sender ID is **case sensitive**: `Kuwait` is not the same as `KUWAIT`.
 - Balance caching from send responses
 - Error enrichment with developer-friendly action messages
 - Password masking in logs
-- JSONL logging of all API calls (never crashes main flow)
+- Optional JSONL log of all API calls (never crashes main flow). No log file is written by default. To keep one, set `logFile` or `KWTSMS_LOG_FILE` to a full path outside any web folder: it holds phone numbers and message texts.
 
 ## Security Checklist
 
