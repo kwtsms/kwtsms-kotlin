@@ -408,4 +408,24 @@ class UnknownOutcomeTest {
         assertFalse(sms.send(phone, "Hello", clientRef = "r0").alreadySent)
         assertEquals(1002, requests.size)
     }
+
+    @Test
+    fun `replies that are no verdict`() {
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(300, "{\"result\":\"ERROR\",\"code\":\"ERR010\",\"description\":\"x\"}") }
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(307, "{\"result\":\"ERROR\",\"code\":\"ERR010\",\"description\":\"x\"}") }
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(307, "{\"result\":\"OK\",\"msg-id\":\"m1\",\"numbers\":1,\"points-charged\":1,\"balance-after\":9}") }
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(200, "{\"result\":null,\"code\":\"ERR010\"}") }
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(500, "{\"result\":null,\"code\":\"ERR010\"}") }
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(200, "{\"result\":null}") }
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(500, "{\"result\":\"OK\",\"msg-id\":\"m1\",\"numbers\":1,\"points-charged\":1,\"balance-after\":9}") }
+        requests.clear()
+        assertUnknownAfterOneRequest { _, _ -> http(503, "{\"result\":\"ERROR\",\"code\":\"X1\"}") }
+    }
 }

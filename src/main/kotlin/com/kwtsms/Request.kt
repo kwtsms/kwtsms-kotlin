@@ -392,11 +392,12 @@ internal object ApiRequest {
         }
     }
 
-    /** An ERR code is final at any status; OK or ERROR only below HTTP 500 and not on a redirect. */
+    /** A redirect or a null result says nothing. An ERR code is final; OK or ERROR only below HTTP 500. */
     private fun isClearAnswer(reply: Map<String, Any?>, status: Int): Boolean {
+        if (status in 300..399 || (reply.containsKey("result") && reply["result"] == null)) return false
         val result = reply["result"]?.toString()
         if (result != "OK" && reply["code"]?.toString()?.startsWith("ERR") == true) return true
-        return status !in 300..399 && status < 500 && (result == "OK" || result == "ERROR")
+        return status < 500 && (result == "OK" || result == "ERROR")
     }
 }
 
