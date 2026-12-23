@@ -111,10 +111,30 @@ object MessageUtils {
         return false
     }
 
+    /**
+     * Removes HTML tags in one pass.
+     * "<" opens a tag before a letter, "/" + letter, "!" or "?", so "1 < 2" is kept.
+     * Checked at every ">" on the text kept so far, so removing one tag cannot leave another.
+     */
     private fun stripHtmlTags(text: String): String {
-        // A tag is "<" before a letter, "/" + letter, "!" or "?", so "1 < 2" is kept.
-        // No tag can start after the last ">" (keeps the search linear).
-        val end = text.lastIndexOf('>') + 1
-        return text.substring(0, end).replace(Regex("<(?=[A-Za-z!?]|/[A-Za-z])[^>]*>"), "") + text.substring(end)
+        val out = StringBuilder(text.length)
+        var start = -1 // position in out of the first open tag
+        for (c in text) {
+            if (c == '>' && start >= 0) {
+                out.setLength(start)
+                start = -1
+                continue
+            }
+            out.append(c)
+            val n = out.length
+            if (start >= 0 || n < 2) continue
+            val letter = c in 'A'..'Z' || c in 'a'..'z'
+            if ((letter || c == '!' || c == '?') && out[n - 2] == '<') {
+                start = n - 2
+            } else if (letter && n > 2 && out[n - 2] == '/' && out[n - 3] == '<') {
+                start = n - 3
+            }
+        }
+        return out.toString()
     }
 }

@@ -270,6 +270,9 @@ class MessageUtilsTest {
         }
         assertEquals("x", MessageUtils.cleanMessage("<b>x</b>"))
         assertEquals("ab", MessageUtils.cleanMessage("a<br/>b<!-- c -->"))
+        assertEquals("", MessageUtils.cleanMessage("<<x>a href=http://e.example>"))
+        assertEquals("hi", MessageUtils.cleanMessage("<\u200bb>hi"))
+        assertEquals("q", MessageUtils.cleanMessage("</<b>b>q"))
     }
 
     @Test
