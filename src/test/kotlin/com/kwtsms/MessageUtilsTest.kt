@@ -89,8 +89,9 @@ class MessageUtilsTest {
 
     @Test
     fun `cleanMessage - strips variation selectors`() {
-        // U+2B50 is outside our emoji ranges, but U+FE0F (variation selector) is stripped
-        assertEquals("Star \u2B50", MessageUtils.cleanMessage("Star \u2B50\uFE0F"))
+        // The star is an emoji and U+FE0F a variation selector: both are stripped, the arrow stays
+        assertEquals("Star ", MessageUtils.cleanMessage("Star \u2B50\uFE0F"))
+        assertEquals("Arrow \u2192", MessageUtils.cleanMessage("Arrow \u2192\uFE0F"))
     }
 
     @Test
@@ -260,5 +261,21 @@ class MessageUtilsTest {
         // Control chars are stripped, but spaces around them remain
         assertTrue(cleaned.startsWith("Hello"))
         assertTrue(cleaned.endsWith("World"))
+    }
+
+    @Test
+    fun keepsComparisonSignsAndStripsTags() {
+        for (text in listOf("1 < 2", "1<2", "price <5 KD", "a < b > c", "x <> y", "5 <6 and 7> 3")) {
+            assertEquals(text, MessageUtils.cleanMessage(text))
+        }
+        assertEquals("x", MessageUtils.cleanMessage("<b>x</b>"))
+        assertEquals("ab", MessageUtils.cleanMessage("a<br/>b<!-- c -->"))
+    }
+
+    @Test
+    fun emojiLineEndingsAndHiddenMarks() {
+        assertEquals("", MessageUtils.cleanMessage("\u231A\u23F0\u2B50\u2B55\u2B1B\u25FD"))
+        assertEquals("a\nb\nc", MessageUtils.cleanMessage("a\r\nb\rc"))
+        assertEquals("abcde", MessageUtils.cleanMessage("a\u061Cb\u180Ec\u0085d\u200Ee"))
     }
 }

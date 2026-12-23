@@ -17,7 +17,9 @@ object MessageUtils {
      * 6. Strip HTML tags
      */
     @JvmStatic
-    fun cleanMessage(text: String): String {
+    fun cleanMessage(input: String): String {
+        // CRLF and lone CR become LF
+        val text = input.replace("\r\n", "\n").replace('\r', '\n')
         val sb = StringBuilder(text.length)
 
         // Steps 1-5: character-level processing using code points
@@ -72,6 +74,11 @@ object MessageUtils {
             cp in 0x2700..0x27BF ||        // Dingbats
             cp in 0xFE00..0xFE0F ||        // Variation selectors
             cp == 0x20E3 ||                // Combining enclosing keycap
+            cp in 0x231A..0x231B ||        // Watch, hourglass
+            cp in 0x23E9..0x23FA ||        // Media buttons, clocks
+            cp in 0x25FD..0x25FE ||        // Small squares
+            cp in 0x2B1B..0x2B1C ||        // Large squares
+            cp == 0x2B50 || cp == 0x2B55 || // Star, circle
             cp in 0xE0000..0xE007F         // Tags block
     }
 
@@ -88,6 +95,8 @@ object MessageUtils {
     private fun isDirectionalFormatting(cp: Int): Boolean {
         return cp == 0x200E ||          // Left-to-right mark
             cp == 0x200F ||             // Right-to-left mark
+            cp == 0x061C ||             // Arabic letter mark
+            cp == 0x180E ||             // Mongolian vowel separator
             cp in 0x202A..0x202E ||     // LRE, RLE, PDF, LRO, RLO
             cp in 0x2066..0x2069        // LRI, RLI, FSI, PDI
     }
@@ -103,6 +112,9 @@ object MessageUtils {
     }
 
     private fun stripHtmlTags(text: String): String {
-        return text.replace(Regex("<[^>]*>"), "")
+        // A tag is "<" before a letter, "/" + letter, "!" or "?", so "1 < 2" is kept.
+        // No tag can start after the last ">" (keeps the search linear).
+        val end = text.lastIndexOf('>') + 1
+        return text.substring(0, end).replace(Regex("<(?=[A-Za-z!?]|/[A-Za-z])[^>]*>"), "") + text.substring(end)
     }
 }
