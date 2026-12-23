@@ -371,7 +371,7 @@ internal object ApiRequest {
             }
 
             if (isSend && !isClearAnswer(parsed, status)) {
-                val msg = if (status >= 500) "HTTP $status from API" else "Reply without a result"
+                val msg = if (status in 300..399 || status >= 500) "HTTP $status from API" else "Reply without a result"
                 Logger.writeLog(logFile, endpoint, payload, responseBody, false, msg)
                 throw failure(msg)
             }
@@ -392,11 +392,11 @@ internal object ApiRequest {
         }
     }
 
-    /** An ERR code is final at any status; OK or ERROR only below HTTP 500. */
+    /** An ERR code is final at any status; OK or ERROR only below HTTP 500 and not on a redirect. */
     private fun isClearAnswer(reply: Map<String, Any?>, status: Int): Boolean {
         val result = reply["result"]?.toString()
         if (result != "OK" && reply["code"]?.toString()?.startsWith("ERR") == true) return true
-        return status < 500 && (result == "OK" || result == "ERROR")
+        return status !in 300..399 && status < 500 && (result == "OK" || result == "ERROR")
     }
 }
 

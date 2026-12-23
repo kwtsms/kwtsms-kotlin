@@ -334,6 +334,72 @@ class UnknownOutcomeTest {
     }
 
     @Test
+    fun `redirect is an unknown outcome and is not followed`() {
+        val redirect = http(307, ok).replace("Connection: close", "Location: /again\r\nConnection: close")
+        assertUnknownAfterOneRequest { _, _ -> redirect }
+    }
+
+    private fun assertReused(r: SendResult) {
+        assertEquals("REFERENCE_REUSED", r.code)
+        assertEquals("This client reference was already used for a different message.", r.description)
+        assertEquals("Use a new reference for each new message.", r.action)
+    }
+
+    @Test
+    fun `finished reference with other content is refused`() {
+        val sms = client(serve { n, _ -> if (n == 1) http(200, ok) else null })
+        assertEquals("OK", sms.send(phone, "Hello", clientRef = "a").result)
+        assertReused(sms.send(phone, "Another code", clientRef = "a"))
+        assertReused(sms.send("96550000002", "Hello", clientRef = "a"))
+        assertReused(sms.send(phone, "Hello", "OTHER", "a"))
+        // The refusals left the first result in place.
+        assertTrue(sms.send(phone, "Hello", clientRef = "a").alreadySent)
+        assertEquals(1, requests.size)
+
+        // The same holds for a reference with an unknown outcome.
+        assertUnknown(sms.send(phone, "Hello", clientRef = "b"))
+        assertReused(sms.send(phone, "Another code", clientRef = "b"))
+        assertEquals(2, requests.size)
+    }
+
+    @Test
+    fun `number order and duplicates are the same content`() {
+        val sms = client(serve { _, _ -> http(200, ok) })
+        sms.send("$phone,96550000002", "Hello", clientRef = "a")
+        assertTrue(sms.send("96550000002,+$phone,96550000002", "Hello", clientRef = "a").alreadySent)
+        assertReused(sms.send(phone, "Hello", clientRef = "a"))
+        assertEquals(1, requests.size)
+    }
+
+    @Test
+    fun `running reference is compared and never dropped`() {
+        val arrived = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val sms = client(serve { n, _ ->
+            if (n == 1) {
+                arrived.countDown()
+                release.await(120, TimeUnit.SECONDS)
+            }
+            http(200, ok)
+        })
+        sms.timeoutMs = 120_000
+        var first: SendResult? = null
+        val running = thread { first = sms.send(phone, "Hello", clientRef = "a") }
+        assertTrue(arrived.await(10, TimeUnit.SECONDS))
+        try {
+            assertReused(sms.send(phone, "Another code", clientRef = "a"))
+            for (i in 0 until 1000) sms.send(phone, "Hello", clientRef = "$i")
+            assertEquals("SEND_IN_PROGRESS", sms.send(phone, "Hello", clientRef = "a").code)
+            // The oldest finished reference made room instead.
+            assertFalse(sms.send(phone, "Hello", clientRef = "0").alreadySent)
+        } finally {
+            release.countDown()
+            running.join(10_000)
+        }
+        assertEquals("OK", first?.result)
+    }
+
+    @Test
     fun `only the last thousand references are kept`() {
         val sms = client(serve { _, _ -> http(200, ok) })
         for (i in 0..1000) sms.send(phone, "Hello", clientRef = "r$i")

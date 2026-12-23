@@ -194,7 +194,7 @@ Credit values (`pointsCharged`, `balanceAfter`, balance) use the exact decimal v
 
 ### Unknown outcome and client reference
 
-If a send may have reached kwtSMS but the answer was lost (read timeout, connection reset or closed, HTTP 5xx, empty or non-JSON reply), the code is `UNKNOWN_OUTCOME`. Check the Sending Queue or message reports in your account before you send again. The library never retries it. A network error without a code means the request never reached kwtSMS.
+If a send may have reached kwtSMS but the answer was lost (read timeout, connection reset or closed, a redirect, HTTP 5xx, empty or non-JSON reply), the code is `UNKNOWN_OUTCOME`. Check the Sending Queue or message reports in your account before you send again. The library never retries it. A network error without a code means the request never reached kwtSMS.
 
 When `send()` has more than 200 numbers and some batches fail, `errors` on the result lists each failed batch with its number, code and message. A batch is 200 of your valid numbers after duplicates are removed. Do not send the accepted batches again.
 
@@ -203,7 +203,9 @@ You can give a send your own reference (`clientRef`, max 128 characters, up to 2
 - the same reference after an OK or unknown result returns that result and sends nothing (`alreadySent` is true for a repeated OK);
 - while the first send is running it returns `SEND_IN_PROGRESS`;
 - an API or network error frees the reference;
-- only the last 1000 references are remembered.
+- the same reference with other numbers, message, sender ID or test mode returns `REFERENCE_REUSED` and nothing is sent, also while the first send is running (the order of the numbers and duplicates do not count): use a new reference for each new message;
+- a reference with more than 200 numbers is refused and nothing is sent;
+- only the last 1000 references are remembered; the oldest finished ones are dropped, and one whose send is still running is always kept.
 
 ```kotlin
 val result = sms.send("965XXXXXXXX", "Your OTP for MYAPP is: 123456", clientRef = "order-1042-otp")

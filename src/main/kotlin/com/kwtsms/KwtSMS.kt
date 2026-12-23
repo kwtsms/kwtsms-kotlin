@@ -1,5 +1,7 @@
 package com.kwtsms
 
+import java.security.MessageDigest
+
 /**
  * Official Kotlin client for the kwtSMS SMS gateway API.
  *
@@ -43,8 +45,10 @@ class KwtSMS(
     var cachedPurchased: Double? = null
         private set
 
-    // Client reference to its finished result; a null value means the send is still running.
-    private val clientRefs = LinkedHashMap<String, SendResult?>()
+    /** What a reference was used for and what came of it; result is null while the send is still running. */
+    private class ClientRef(val hash: ByteArray, var result: SendResult? = null)
+
+    private val clientRefs = LinkedHashMap<String, ClientRef>()
 
     // Internal so tests can point the client at a local server.
     internal var baseUrl = ApiRequest.BASE_URL
@@ -307,6 +311,20 @@ class KwtSMS(
         return sendSingleBatch(deduplicated, cleanedMessage, sender, invalidEntries)
     }
 
+    /** SHA-256 of one send. The order of the numbers does not matter; they are already unique. */
+    private fun contentHash(phones: List<String>, cleanedMessage: String, sender: String?): ByteArray {
+        // JSON keeps the fields apart.
+        val content = JsonUtils.toJson(
+            linkedMapOf(
+                "mobile" to phones.sorted(),
+                "message" to cleanedMessage,
+                "sender" to (sender ?: senderId),
+                "test" to testMode
+            )
+        )
+        return MessageDigest.getInstance("SHA-256").digest(content.toByteArray(Charsets.UTF_8))
+    }
+
     private fun sendWithClientRef(
         clientRef: String,
         phones: List<String>,
@@ -314,9 +332,20 @@ class KwtSMS(
         sender: String?,
         invalidEntries: List<InvalidEntry>
     ): SendResult {
+        val hash = contentHash(phones, cleanedMessage, sender)
         synchronized(clientRefs) {
-            if (clientRefs.containsKey(clientRef)) {
-                val first = clientRefs[clientRef]
+            val entry = clientRefs[clientRef]
+            if (entry != null) {
+                if (!entry.hash.contentEquals(hash)) {
+                    return SendResult(
+                        result = "ERROR",
+                        code = "REFERENCE_REUSED",
+                        description = "This client reference was already used for a different message.",
+                        action = "Use a new reference for each new message.",
+                        invalid = invalidEntries
+                    )
+                }
+                val first = entry.result
                     ?: return SendResult(
                         result = "ERROR",
                         code = "SEND_IN_PROGRESS",
@@ -326,9 +355,11 @@ class KwtSMS(
                     )
                 return first.copy(invalid = invalidEntries).also { it.alreadySent = first.result == "OK" }
             }
-            clientRefs[clientRef] = null
-            while (clientRefs.size > CLIENT_REF_MAX_ENTRIES) {
-                clientRefs.remove(clientRefs.keys.first())
+            clientRefs[clientRef] = ClientRef(hash)
+            // Drop the oldest finished ones; a running send keeps its reference.
+            val oldest = clientRefs.values.iterator()
+            while (clientRefs.size > CLIENT_REF_MAX_ENTRIES && oldest.hasNext()) {
+                if (oldest.next().result != null) oldest.remove()
             }
         }
 
@@ -339,7 +370,8 @@ class KwtSMS(
             synchronized(clientRefs) {
                 val done = result
                 if (done != null && (done.result == "OK" || done.code == UNKNOWN_OUTCOME)) {
-                    if (clientRefs.containsKey(clientRef)) clientRefs[clientRef] = done
+                    // Still there: a running reference is never dropped.
+                    clientRefs[clientRef]?.result = done
                 } else {
                     clientRefs.remove(clientRef)
                 }
