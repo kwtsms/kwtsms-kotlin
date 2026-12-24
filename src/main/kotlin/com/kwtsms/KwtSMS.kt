@@ -20,7 +20,7 @@ class KwtSMS(
     private val password: String,
     private val senderId: String = "KWT-SMS",
     private val testMode: Boolean = false,
-    private val logFile: String = "kwtsms.log",
+    private val logFile: String = "",
     appName: String = ""
 ) {
     /** keeps the 5-argument JVM constructor signature for existing Java callers. */
@@ -96,7 +96,7 @@ class KwtSMS(
             val password = resolve("KWTSMS_PASSWORD")
             val senderId = resolve("KWTSMS_SENDER_ID", "KWT-SMS")
             val testMode = parseTestMode(resolve("KWTSMS_TEST_MODE", "0")) // was == "1" only, so true sent live
-            val logFile = resolve("KWTSMS_LOG_FILE", "kwtsms.log")
+            val logFile = resolve("KWTSMS_LOG_FILE", "")
 
             return KwtSMS(
                 username = username,
