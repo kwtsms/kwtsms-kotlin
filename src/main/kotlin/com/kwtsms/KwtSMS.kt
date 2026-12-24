@@ -1,5 +1,7 @@
 package com.kwtsms
 
+import java.security.MessageDigest
+
 /**
  * Official Kotlin client for the kwtSMS SMS gateway API.
  *
@@ -43,12 +45,24 @@ class KwtSMS(
     var cachedPurchased: Double? = null
         private set
 
+    /** What a reference was used for and what came of it; result is null while the send is still running. */
+    private class ClientRef(val hash: ByteArray, var result: SendResult? = null)
+
+    private val clientRefs = LinkedHashMap<String, ClientRef>()
+
+    // Internal so tests can point the client at a local server.
+    internal var baseUrl = ApiRequest.BASE_URL
+    internal var timeoutMs = ApiRequest.TIMEOUT_MS
+
     override fun toString(): String = "KwtSMS(senderId=$senderId, testMode=$testMode)"
 
     companion object {
         private const val MAX_BATCH_SIZE = 200
         private const val BATCH_DELAY_MS = 500L
         private val ERR013_RETRY_DELAYS = longArrayOf(30_000L, 60_000L, 120_000L)
+        private const val CLIENT_REF_MAX_LENGTH = 128
+        private const val CLIENT_REF_MAX_ENTRIES = 1000
+        private const val UNKNOWN_OUTCOME = "UNKNOWN_OUTCOME"
 
         /** Library version, sent in the User-Agent. Generated from build.gradle.kts. */
         const val VERSION: String = LIBRARY_VERSION
@@ -190,7 +204,43 @@ class KwtSMS(
         return sendToPhones(mobiles, message, sender)
     }
 
-    private fun sendToPhones(phones: List<String>, message: String, sender: String?): SendResult {
+    /**
+     * Send with your own reference, so that a repeated call does not send the same SMS again.
+     *
+     * The reference stays in this process's memory and is never sent to the API. A repeat after OK or
+     * UNKNOWN_OUTCOME returns the first result and sends nothing; while the first send runs it returns
+     * SEND_IN_PROGRESS. After an API or network error the reference is free again.
+     *
+     * @param mobile one number, or several separated by commas (200 at most with a reference)
+     * @param sender Sender ID, or null for the default
+     * @param clientRef 1 to 128 characters, or null for none
+     */
+    fun send(mobile: String, message: String, sender: String? = null, clientRef: String?): SendResult {
+        val phones = mobile.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        return send(phones, message, sender, clientRef)
+    }
+
+    /** List form of the send with a client reference. */
+    fun send(mobiles: List<String>, message: String, sender: String? = null, clientRef: String?): SendResult {
+        if (clientRef != null && (clientRef.isEmpty() || clientRef.length > CLIENT_REF_MAX_LENGTH)) {
+            return inputError("clientRef must be 1 to $CLIENT_REF_MAX_LENGTH characters. Nothing was sent.")
+        }
+        return sendToPhones(mobiles, message, sender, clientRef)
+    }
+
+    private fun inputError(description: String) = SendResult(
+        result = "ERROR",
+        code = "ERR_INVALID_INPUT",
+        description = description,
+        action = API_ERRORS["ERR_INVALID_INPUT"]
+    )
+
+    private fun sendToPhones(
+        phones: List<String>,
+        message: String,
+        sender: String?,
+        clientRef: String? = null
+    ): SendResult {
         // Validate and normalize all phone numbers
         val validPhones = mutableListOf<String>()
         val invalidEntries = mutableListOf<InvalidEntry>()
@@ -230,10 +280,19 @@ class KwtSMS(
             )
         }
 
+        if (clientRef != null) {
+            if (deduplicated.size > MAX_BATCH_SIZE) {
+                return inputError("clientRef works with at most $MAX_BATCH_SIZE numbers per call. Nothing was sent.")
+            }
+            return sendWithClientRef(clientRef, deduplicated, cleanedMessage, sender, invalidEntries)
+        }
+
         // If >200 numbers, use bulk send
         if (deduplicated.size > MAX_BATCH_SIZE) {
             val bulkResult = sendBulkInternal(deduplicated, cleanedMessage, sender, invalidEntries)
             // Convert BulkSendResult to SendResult for consistency
+            // This shape has no per-batch list, so a lost batch must show here or it gets sent again.
+            val lost = bulkResult.errors.firstOrNull { it.code == UNKNOWN_OUTCOME }
             return SendResult(
                 result = bulkResult.result,
                 msgId = bulkResult.msgIds.firstOrNull(),
@@ -241,15 +300,89 @@ class KwtSMS(
                 pointsCharged = bulkResult.pointsCharged,
                 balanceAfter = bulkResult.balanceAfter,
                 unixTimestamp = bulkResult.unixTimestamp,
-                code = bulkResult.code,
-                description = bulkResult.description,
-                action = bulkResult.action,
+                code = if (lost != null) UNKNOWN_OUTCOME else bulkResult.code,
+                description = lost?.description ?: bulkResult.description,
+                action = if (lost != null) UNKNOWN_OUTCOME_ACTION else bulkResult.action,
                 invalid = bulkResult.invalid
-            )
+            ).also {
+                it.errors = bulkResult.errors
+                it.blockedNumbers = bulkResult.blockedNumbers
+            }
         }
 
         // Single batch send
         return sendSingleBatch(deduplicated, cleanedMessage, sender, invalidEntries)
+    }
+
+    /** SHA-256 of one send. The order of the numbers does not matter; they are already unique. */
+    private fun contentHash(phones: List<String>, cleanedMessage: String, sender: String?): ByteArray {
+        // JSON keeps the fields apart.
+        val content = JsonUtils.toJson(
+            linkedMapOf(
+                "mobile" to phones.sorted(),
+                "message" to cleanedMessage,
+                "sender" to (sender ?: senderId),
+                "test" to testMode
+            )
+        )
+        return MessageDigest.getInstance("SHA-256").digest(content.toByteArray(Charsets.UTF_8))
+    }
+
+    private fun sendWithClientRef(
+        clientRef: String,
+        phones: List<String>,
+        cleanedMessage: String,
+        sender: String?,
+        invalidEntries: List<InvalidEntry>
+    ): SendResult {
+        val hash = contentHash(phones, cleanedMessage, sender)
+        synchronized(clientRefs) {
+            val entry = clientRefs[clientRef]
+            if (entry != null) {
+                if (!entry.hash.contentEquals(hash)) {
+                    return SendResult(
+                        result = "ERROR",
+                        code = "REFERENCE_REUSED",
+                        description = "This client reference was already used for a different message.",
+                        action = "Use a new reference for each new message.",
+                        invalid = invalidEntries
+                    )
+                }
+                val first = entry.result
+                    ?: return SendResult(
+                        result = "ERROR",
+                        code = "SEND_IN_PROGRESS",
+                        description = "A send with this clientRef is still running. Nothing was sent.",
+                        action = "Wait for the first send to finish before you use this clientRef again.",
+                        invalid = invalidEntries
+                    )
+                return first.copy(invalid = invalidEntries).also {
+                    it.alreadySent = first.result == "OK"
+                    it.blockedNumbers = first.blockedNumbers
+                }
+            }
+            clientRefs[clientRef] = ClientRef(hash)
+            // Drop the oldest finished ones; a running send keeps its reference.
+            val oldest = clientRefs.values.iterator()
+            while (clientRefs.size > CLIENT_REF_MAX_ENTRIES && oldest.hasNext()) {
+                if (oldest.next().result != null) oldest.remove()
+            }
+        }
+
+        var result: SendResult? = null
+        try {
+            return sendSingleBatch(phones, cleanedMessage, sender, invalidEntries).also { result = it }
+        } finally {
+            synchronized(clientRefs) {
+                val done = result
+                if (done != null && (done.result == "OK" || done.code == UNKNOWN_OUTCOME)) {
+                    // Still there: a running reference is never dropped.
+                    clientRefs[clientRef]?.result = done
+                } else {
+                    clientRefs.remove(clientRef)
+                }
+            }
+        }
     }
 
     private fun sendSingleBatch(
@@ -266,7 +399,7 @@ class KwtSMS(
         }
 
         return try {
-            val response = ApiRequest.post("send", payload, logFile, userAgent)
+            val response = ApiRequest.post("send", payload, logFile, userAgent, baseUrl, timeoutMs)
             val result = response["result"]?.toString() ?: "ERROR"
 
             if (result == "OK") {
@@ -282,7 +415,7 @@ class KwtSMS(
                     balanceAfter = balanceAfter,
                     unixTimestamp = asLong(response["unix-timestamp"]),
                     invalid = invalidEntries
-                )
+                ).also { it.blockedNumbers = toStringList(response["blocked-numbers"]) }
             } else {
                 val enriched = enrichError(response)
                 SendResult(
@@ -293,6 +426,14 @@ class KwtSMS(
                     invalid = invalidEntries
                 )
             }
+        } catch (e: UnknownOutcomeException) {
+            SendResult(
+                result = "ERROR",
+                code = UNKNOWN_OUTCOME,
+                description = e.message,
+                action = UNKNOWN_OUTCOME_ACTION,
+                invalid = invalidEntries
+            )
         } catch (e: Exception) {
             SendResult(
                 result = "ERROR",
@@ -357,6 +498,7 @@ class KwtSMS(
         val batches = phones.chunked(MAX_BATCH_SIZE)
         val msgIds = mutableListOf<String>()
         val batchErrors = mutableListOf<BatchError>()
+        val blocked = mutableListOf<String>()
         var totalNumbers = 0
         var totalPoints = 0.0 // Double, keep decimal credits
         var lastBalance: Double? = null
@@ -377,6 +519,7 @@ class KwtSMS(
 
             if (result.result == "OK") {
                 result.msgId?.let { msgIds.add(it) }
+                blocked.addAll(result.blockedNumbers)
                 totalNumbers += result.numbers ?: 0
                 totalPoints += result.pointsCharged ?: 0.0 // Double
                 if (result.balanceAfter != null) lastBalance = result.balanceAfter
@@ -399,6 +542,9 @@ class KwtSMS(
             else -> "PARTIAL"
         }
 
+        // Nothing accepted and a batch in doubt: the top-level code must say so, or all get sent again.
+        val lost = if (overallResult == "ERROR") batchErrors.firstOrNull { it.code == UNKNOWN_OUTCOME } else null
+
         return BulkSendResult(
             result = overallResult,
             bulk = true,
@@ -410,8 +556,10 @@ class KwtSMS(
             msgIds = msgIds,
             errors = batchErrors,
             invalid = invalidEntries,
-            action = lastAction
-        )
+            code = lost?.let { UNKNOWN_OUTCOME },
+            description = lost?.description,
+            action = if (lost != null) UNKNOWN_OUTCOME_ACTION else lastAction
+        ).also { it.blockedNumbers = blocked }
     }
 
     private fun sendBatchWithRetry(

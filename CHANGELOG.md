@@ -5,7 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.4.0] - 2026-12-30
+
+### Added
+- ERR038 and the list of blocked numbers in the send result.
+- `UNKNOWN_OUTCOME` result code: a send that got no clear answer is now reported as unknown, so that you can check your account before you send it again. A send is never repeated automatically after it.
+- A `send()` to more than 200 numbers lists the failed batches, and an answer that cannot be read says so with its HTTP status.
+- Optional client reference on `send()`, so that a repeated call does not send the same SMS twice. It works with up to 200 numbers per call; more is refused.
+- `REFERENCE_REUSED` result code: a reference used again for a different message is refused and nothing is sent.
+
+### Changed
+- Message cleaning keeps text such as "1 < 2", and phone numbers with digits other than 0-9, Arabic or Persian are refused.
+
+### Fixed
+- Bug fixes.
 
 ## [0.3.1] - 2026-12-24
 
