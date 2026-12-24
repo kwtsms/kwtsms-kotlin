@@ -44,6 +44,7 @@ val API_ERRORS: Map<String, String> = mapOf(
     "ERR036" to "Emoji are not supported.",
     // ERR037 added (HTTPS required).
     "ERR037" to "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.",
+    "ERR038" to "The number does not accept SMS from kwtSMS. Nothing was charged. Do not send to this number again.",
     "ERR_INVALID_INPUT" to "One or more phone numbers are invalid. See details above."
 )
 

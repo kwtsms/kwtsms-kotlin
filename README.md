@@ -189,6 +189,7 @@ val result = sms.send("965XXXXXXXX", "Hello!", "MY-SENDER")
 | `description` | `String?` | Error description from API |
 | `action` | `String?` | Developer-friendly guidance |
 | `invalid` | `List<InvalidEntry>` | Numbers that failed local validation |
+| `blockedNumbers` | `List<String>` | OK result: numbers whose owners block SMS, not sent and not charged. When every number is blocked, `code` is `ERR038` |
 
 Credit values (`pointsCharged`, `balanceAfter`, balance) use the exact decimal values when the API sends them.
 

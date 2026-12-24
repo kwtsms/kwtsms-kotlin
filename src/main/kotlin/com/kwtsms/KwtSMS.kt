@@ -304,7 +304,10 @@ class KwtSMS(
                 description = lost?.description ?: bulkResult.description,
                 action = if (lost != null) UNKNOWN_OUTCOME_ACTION else bulkResult.action,
                 invalid = bulkResult.invalid
-            ).also { it.errors = bulkResult.errors }
+            ).also {
+                it.errors = bulkResult.errors
+                it.blockedNumbers = bulkResult.blockedNumbers
+            }
         }
 
         // Single batch send
@@ -353,7 +356,10 @@ class KwtSMS(
                         action = "Wait for the first send to finish before you use this clientRef again.",
                         invalid = invalidEntries
                     )
-                return first.copy(invalid = invalidEntries).also { it.alreadySent = first.result == "OK" }
+                return first.copy(invalid = invalidEntries).also {
+                    it.alreadySent = first.result == "OK"
+                    it.blockedNumbers = first.blockedNumbers
+                }
             }
             clientRefs[clientRef] = ClientRef(hash)
             // Drop the oldest finished ones; a running send keeps its reference.
@@ -409,7 +415,7 @@ class KwtSMS(
                     balanceAfter = balanceAfter,
                     unixTimestamp = asLong(response["unix-timestamp"]),
                     invalid = invalidEntries
-                )
+                ).also { it.blockedNumbers = toStringList(response["blocked-numbers"]) }
             } else {
                 val enriched = enrichError(response)
                 SendResult(
@@ -492,6 +498,7 @@ class KwtSMS(
         val batches = phones.chunked(MAX_BATCH_SIZE)
         val msgIds = mutableListOf<String>()
         val batchErrors = mutableListOf<BatchError>()
+        val blocked = mutableListOf<String>()
         var totalNumbers = 0
         var totalPoints = 0.0 // Double, keep decimal credits
         var lastBalance: Double? = null
@@ -512,6 +519,7 @@ class KwtSMS(
 
             if (result.result == "OK") {
                 result.msgId?.let { msgIds.add(it) }
+                blocked.addAll(result.blockedNumbers)
                 totalNumbers += result.numbers ?: 0
                 totalPoints += result.pointsCharged ?: 0.0 // Double
                 if (result.balanceAfter != null) lastBalance = result.balanceAfter
@@ -551,7 +559,7 @@ class KwtSMS(
             code = lost?.let { UNKNOWN_OUTCOME },
             description = lost?.description,
             action = if (lost != null) UNKNOWN_OUTCOME_ACTION else lastAction
-        )
+        ).also { it.blockedNumbers = blocked }
     }
 
     private fun sendBatchWithRetry(
