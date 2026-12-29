@@ -8,7 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.4.0] - 2026-12-30
 
 ### Added
-- ERR038 and the list of blocked numbers in the send result.
 - `UNKNOWN_OUTCOME` result code: a send that got no clear answer is now reported as unknown, so that you can check your account before you send it again. A send is never repeated automatically after it.
 - A `send()` to more than 200 numbers lists the failed batches, and an answer that cannot be read says so with its HTTP status.
 - Optional client reference on `send()`, so that a repeated call does not send the same SMS twice. It works with up to 200 numbers per call; more is refused.
