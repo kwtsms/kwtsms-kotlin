@@ -196,9 +196,7 @@ object PhoneUtils {
             val local = normalized.substring(cc.length)
             if (local.startsWith("0")) {
                 val stripped = local.trimStart('0')
-                if (stripped.isNotEmpty()) {
-                    normalized = cc + stripped
-                }
+                normalized = cc + stripped
             }
         }
 
@@ -255,6 +253,11 @@ object PhoneUtils {
         return Pair(true, null)
     }
 
+    /** A decimal digit that is not ASCII, Arabic-Indic or Persian. */
+    private fun isUnsupportedDigit(cp: Int): Boolean =
+        Character.getType(cp) == Character.DECIMAL_DIGIT_NUMBER.toInt() &&
+            !(cp <= '9'.code || cp in 0x0660..0x0669 || cp in 0x06F0..0x06F9)
+
     /**
      * Validate a phone number input before sending to the API.
      *
@@ -272,6 +275,11 @@ object PhoneUtils {
 
         if (trimmed.contains('@')) {
             return Triple(false, "'$trimmed' is an email address, not a phone number", "")
+        }
+
+        // Dropping a digit of another script would change the number, so refuse it
+        if (trimmed.codePoints().anyMatch(::isUnsupportedDigit)) {
+            return Triple(false, "'$trimmed' contains digits that are not supported. Use 0-9 or Arabic digits", "")
         }
 
         val normalized = normalizePhone(trimmed)

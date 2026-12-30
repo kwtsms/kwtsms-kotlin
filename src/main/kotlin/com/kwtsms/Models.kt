@@ -31,7 +31,20 @@ data class SendResult(
     val description: String? = null,
     val action: String? = null,
     val invalid: List<InvalidEntry> = emptyList()
-)
+) {
+    /** True when this OK is the stored result of an earlier send with the same clientRef; nothing was sent. */
+    // In the body so that the constructor and copy() signatures do not change.
+    var alreadySent: Boolean = false
+        internal set
+
+    /** Failed batches of a send to more than 200 numbers (batch 1 is the first 200); empty otherwise. */
+    var errors: List<BatchError> = emptyList()
+        internal set
+
+    /** Numbers of an OK answer that got no SMS and cost nothing: their owners block it. Empty when none. */
+    var blockedNumbers: List<String> = emptyList()
+        internal set
+}
 
 /**
  * Per-batch error in bulk send.
@@ -59,7 +72,11 @@ data class BulkSendResult(
     val code: String? = null,
     val description: String? = null,
     val action: String? = null
-)
+) {
+    /** Blocked numbers of all batches: they got no SMS and cost nothing. Empty when none. */
+    var blockedNumbers: List<String> = emptyList()
+        internal set
+}
 
 /**
  * Result of validate() call.

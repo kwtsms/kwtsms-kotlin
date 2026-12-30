@@ -352,4 +352,14 @@ class PhoneUtilsTest {
         val result = PhoneUtils.deduplicatePhones(emptyList())
         assertEquals(emptyList(), result)
     }
+
+    @Test
+    fun digitsOfOtherScriptsAreDroppedAndInvalid() {
+        assertEquals("9655000000", PhoneUtils.normalizePhone("9655000\u096B000"))
+        for (raw in listOf("\u096F".repeat(8), "9655000000\u0966", "\uFF19\uFF16\uFF1550000000")) {
+            val (valid, error, _) = PhoneUtils.validatePhoneInput(raw)
+            assertFalse(valid)
+            assertTrue(error!!.contains("not supported"))
+        }
+    }
 }

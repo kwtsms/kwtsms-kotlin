@@ -1,5 +1,9 @@
 package com.kwtsms
 
+/** Action text for the UNKNOWN_OUTCOME code, which the client sets when a send got no clear answer. */
+const val UNKNOWN_OUTCOME_ACTION: String = "The message may have been accepted. Check the Sending Queue or " +
+    "message reports in your kwtSMS account before you send it again."
+
 /**
  * Complete mapping of kwtSMS error codes to developer-friendly action messages.
  */
@@ -12,11 +16,11 @@ val API_ERRORS: Map<String, String> = mapOf(
     // ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person.
     "ERR006" to "No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).",
     "ERR007" to "Too many numbers in a single request (maximum 200). Split into smaller batches.",
-    "ERR008" to "This sender ID is banned. Use a different sender ID registered on your kwtSMS account.",
+    "ERR008" to "This sender ID is banned or not found. Sender IDs are case sensitive (\"Kuwait\" is not the same as \"KUWAIT\"). Check your registered sender IDs at kwtsms.com.",
     "ERR009" to "Message is empty. Provide a non-empty message text.",
     "ERR010" to "Account balance is zero. Recharge credits at kwtsms.com.",
     "ERR011" to "Insufficient balance for this send. Buy more credits at kwtsms.com.",
-    "ERR012" to "Message is too long (over 6 SMS pages). Shorten your message.",
+    "ERR012" to "Message is too long (over 7 SMS pages). Shorten your message.",
     "ERR013" to "Send queue is full (1000 messages). Wait a moment and try again.",
     "ERR019" to "No delivery reports found for this message.",
     "ERR020" to "Message ID does not exist. Make sure you saved the msg-id from the send response.",
@@ -40,6 +44,7 @@ val API_ERRORS: Map<String, String> = mapOf(
     "ERR036" to "Emoji are not supported.",
     // ERR037 added (HTTPS required).
     "ERR037" to "HTTPS required. Use https://www.kwtsms.com/API/ (HTTPS). Plain http is refused from 2027-01-01.",
+    "ERR038" to "The number does not accept SMS from kwtSMS. Nothing was charged. Do not send to this number again.",
     "ERR_INVALID_INPUT" to "One or more phone numbers are invalid. See details above."
 )
 
