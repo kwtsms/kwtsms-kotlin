@@ -12,7 +12,6 @@ val API_ERRORS: Map<String, String> = mapOf(
     "ERR002" to "A required parameter is missing. Check that username, password, sender, mobile, and message are all provided.",
     "ERR003" to "Wrong API username or password. Check KWTSMS_USERNAME and KWTSMS_PASSWORD. These are your API credentials, not your account mobile number.",
     "ERR004" to "This account does not have API access. Contact kwtSMS support to enable it.",
-    "ERR005" to "This account is blocked. Contact kwtSMS support.",
     // ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person.
     "ERR006" to "No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).",
     "ERR007" to "Too many numbers in a single request (maximum 500). Split into smaller batches.",
@@ -38,8 +37,7 @@ val API_ERRORS: Map<String, String> = mapOf(
     "ERR031" to "Message rejected: bad language detected.",
     "ERR032" to "Message rejected: spam detected.",
     "ERR033" to "No active coverage found. Contact kwtSMS support.",
-    // ERR034-ERR036 added from the API documentation (#sec-errors).
-    "ERR034" to "Your IP is a banned proxy or VPN. Send from a normal connection.",
+    // ERR035 and ERR036 added from the API documentation (#sec-errors).
     "ERR035" to "Daily international SMS limit reached.",
     "ERR036" to "Emoji are not supported.",
     // ERR037 added (HTTPS required).

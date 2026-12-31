@@ -14,10 +14,10 @@ class ApiErrorsTest {
 
     @Test
     fun `API_ERRORS has exactly 34 entries`() {
-        // ERR034-ERR036 added, 29 -> 32
-        // ERR037 added, 32 -> 33
-        // ERR038 added, 33 -> 34
-        assertEquals(34, API_ERRORS.size)
+        // ERR005 and ERR034 are not in the API: 30 without ERR037 and ERR038
+        // ERR037 added, 30 -> 31
+        // ERR038 added, 31 -> 32
+        assertEquals(32, API_ERRORS.size)
     }
 
     @Test
@@ -61,13 +61,13 @@ class ApiErrorsTest {
     @Test
     fun `API_ERRORS covers all known error codes`() {
         val expectedCodes = listOf(
-            "ERR001", "ERR002", "ERR003", "ERR004", "ERR005",
+            "ERR001", "ERR002", "ERR003", "ERR004",
             "ERR006", "ERR007", "ERR008", "ERR009", "ERR010",
             "ERR011", "ERR012", "ERR013",
             "ERR019", "ERR020", "ERR021", "ERR022", "ERR023",
             "ERR024", "ERR025", "ERR026", "ERR027", "ERR028",
             "ERR029", "ERR030", "ERR031", "ERR032", "ERR033",
-            "ERR034", "ERR035", "ERR036", "ERR037", "ERR038",
+            "ERR035", "ERR036", "ERR037", "ERR038",
             "ERR_INVALID_INPUT"
         )
         for (code in expectedCodes) {
