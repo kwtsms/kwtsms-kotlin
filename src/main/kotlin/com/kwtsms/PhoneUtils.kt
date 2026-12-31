@@ -192,7 +192,8 @@ object PhoneUtils {
         // Strip domestic trunk prefix (leading 0 after country code)
         // e.g. 9660559... -> 966559..., 97105x -> 9715x
         val cc = findCountryCode(normalized)
-        if (cc != null) {
+        // A local number of 9 digits or less can start like a foreign code: it keeps its 0
+        if (cc != null && normalized.length > 9) {
             val local = normalized.substring(cc.length)
             if (local.startsWith("0")) {
                 val stripped = local.trimStart('0')

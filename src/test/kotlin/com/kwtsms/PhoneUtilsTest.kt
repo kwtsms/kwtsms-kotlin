@@ -96,6 +96,12 @@ class PhoneUtilsTest {
     }
 
     @Test
+    fun `normalizePhone - short local number keeps its zero`() {
+        assertEquals("98000000", PhoneUtils.normalizePhone("98000000"))
+        assertEquals("55012345", PhoneUtils.normalizePhone("55012345"))
+    }
+
+    @Test
     fun `normalizePhone - Saudi trunk prefix stripped (9660559)`() {
         assertEquals("966559876543", PhoneUtils.normalizePhone("9660559876543"))
     }
