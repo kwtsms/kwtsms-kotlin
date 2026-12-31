@@ -15,7 +15,7 @@ val API_ERRORS: Map<String, String> = mapOf(
     "ERR005" to "This account is blocked. Contact kwtSMS support.",
     // ERR006/ERR025 sample is now the 965XXXXXXXX placeholder, the old one belongs to a real person.
     "ERR006" to "No valid phone numbers. Make sure each number includes the country code (e.g., 965XXXXXXXX for Kuwait, not XXXXXXXX).",
-    "ERR007" to "Too many numbers in a single request (maximum 200). Split into smaller batches.",
+    "ERR007" to "Too many numbers in a single request (maximum 500). Split into smaller batches.",
     "ERR008" to "This sender ID is banned or not found. Sender IDs are case sensitive (\"Kuwait\" is not the same as \"KUWAIT\"). Check your registered sender IDs at kwtsms.com.",
     "ERR009" to "Message is empty. Provide a non-empty message text.",
     "ERR010" to "Account balance is zero. Recharge credits at kwtsms.com.",

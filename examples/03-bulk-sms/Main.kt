@@ -1,10 +1,10 @@
 import com.kwtsms.KwtSMS
 
 /**
- * Bulk SMS: send to >200 numbers with automatic batching.
+ * Bulk SMS: send to >500 numbers with automatic batching.
  *
  * The client handles:
- * - Splitting numbers into batches of 200
+ * - Splitting numbers into batches of 500
  * - 0.5s delay between batches (respects API rate limit)
  * - Retrying ERR013 (queue full) with exponential backoff
  * - Deduplicating numbers before sending

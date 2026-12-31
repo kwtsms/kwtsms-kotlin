@@ -220,7 +220,7 @@ class UnknownOutcomeTest {
     @Test
     fun `send of many numbers lists the failed batches`() {
         val sms = client(serve { n, _ -> if (n == 2) null else http(200, ok) })
-        val r = sms.send(numbers(450), "Hello")
+        val r = sms.send(numbers(1050), "Hello")
         assertEquals("PARTIAL", r.result)
         assertEquals(1, r.errors.size)
         assertEquals(2, r.errors[0].batch)
@@ -231,7 +231,7 @@ class UnknownOutcomeTest {
 
     @Test
     fun `bulk lists the lost batch and continues`() {
-        val r = client(serve { n, _ -> if (n == 2) null else http(200, ok) }).sendBulk(numbers(450), "Hello")
+        val r = client(serve { n, _ -> if (n == 2) null else http(200, ok) }).sendBulk(numbers(1050), "Hello")
         assertEquals("PARTIAL", r.result)
         assertEquals(3, r.batches)
         assertEquals(2, r.msgIds.size)
@@ -245,18 +245,18 @@ class UnknownOutcomeTest {
         val sms = client(serve { n, _ ->
             if (n == 2) null else http(200, """{"result":"ERROR","code":"ERR010"}""")
         })
-        val r = sms.sendBulk(numbers(450), "Hello")
+        val r = sms.sendBulk(numbers(1050), "Hello")
         assertEquals("ERROR", r.result)
         assertEquals("UNKNOWN_OUTCOME", r.code)
         assertEquals(UNKNOWN_OUTCOME_ACTION, r.action)
         assertEquals("ERR010", r.errors[0].code)
         // no batch is lost on the second run
-        assertNull(sms.sendBulk(numbers(450), "Hello").code)
+        assertNull(sms.sendBulk(numbers(1050), "Hello").code)
     }
 
     @Test
-    fun `send over 200 numbers shows the lost batch`() {
-        val r = client(serve { n, _ -> if (n == 2) null else http(200, ok) }).send(numbers(450), "Hello")
+    fun `send over 500 numbers shows the lost batch`() {
+        val r = client(serve { n, _ -> if (n == 2) null else http(200, ok) }).send(numbers(1050), "Hello")
         assertEquals("PARTIAL", r.result)
         assertEquals("UNKNOWN_OUTCOME", r.code)
         assertEquals(UNKNOWN_OUTCOME_ACTION, r.action)
@@ -271,7 +271,7 @@ class UnknownOutcomeTest {
         for (ref in listOf("", "a".repeat(129))) {
             assertEquals("ERR_INVALID_INPUT", sms.send(phone, "Hello", clientRef = ref).code)
         }
-        assertEquals("ERR_INVALID_INPUT", sms.send(numbers(201), "Hello", clientRef = "r").code)
+        assertEquals("ERR_INVALID_INPUT", sms.send(numbers(501), "Hello", clientRef = "r").code)
         assertEquals(0, requests.size)
         assertEquals("OK", sms.send(phone, "Hello", clientRef = "a".repeat(128)).result)
     }

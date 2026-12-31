@@ -37,7 +37,7 @@ data class SendResult(
     var alreadySent: Boolean = false
         internal set
 
-    /** Failed batches of a send to more than 200 numbers (batch 1 is the first 200); empty otherwise. */
+    /** Failed batches of a send to more than 500 numbers (batch 1 is the first 500); empty otherwise. */
     var errors: List<BatchError> = emptyList()
         internal set
 
@@ -56,7 +56,7 @@ data class BatchError(
 )
 
 /**
- * Result of a bulk send (>200 numbers, auto-batched).
+ * Result of a bulk send (>500 numbers, auto-batched).
  */
 data class BulkSendResult(
     val result: String,

@@ -2,7 +2,7 @@
 
 ## What this example demonstrates
 
-Sending SMS to more than 200 numbers using `sendBulk()`, which automatically splits into batches, handles rate limits, and retries on queue full errors.
+Sending SMS to more than 500 numbers using `sendBulk()`, which automatically splits into batches, handles rate limits, and retries on queue full errors.
 
 ## Prerequisites
 
@@ -22,7 +22,7 @@ Put your recipients in `recipients.txt`, one number per line in international fo
 
 ## Walkthrough
 
-1. **Auto-batching.** `sendBulk()` splits numbers into batches of 200 (the API maximum per request).
+1. **Auto-batching.** `sendBulk()` splits numbers into batches of 500 (the API maximum per request).
 2. **Rate limiting.** 0.5s delay between batches keeps you at 2 req/s or less, well under the API's 10 req/s limit.
 3. **ERR013 retry.** If the API queue is full (1000 messages), the client retries with exponential backoff: 30s, 60s, 120s.
 4. **Deduplication.** Duplicate numbers (after normalization) are sent only once.

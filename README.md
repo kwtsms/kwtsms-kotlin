@@ -196,15 +196,15 @@ Credit values (`pointsCharged`, `balanceAfter`, balance) use the exact decimal v
 
 If a send may have reached kwtSMS but the answer was lost (read timeout, connection reset or closed, a redirect, HTTP 5xx, empty or non-JSON reply), the code is `UNKNOWN_OUTCOME`. Check the Sending Queue or message reports in your account before you send again. The library never retries it. A network error without a code means the request never reached kwtSMS.
 
-When `send()` has more than 200 numbers and some batches fail, `errors` on the result lists each failed batch with its number, code and message. A batch is 200 of your valid numbers after duplicates are removed. Do not send the accepted batches again.
+When `send()` has more than 500 numbers and some batches fail, `errors` on the result lists each failed batch with its number, code and message. A batch is 500 of your valid numbers after duplicates are removed. Do not send the accepted batches again.
 
-You can give a send your own reference (`clientRef`, max 128 characters, up to 200 numbers per call). It is kept in this process only and never sent to the API:
+You can give a send your own reference (`clientRef`, max 128 characters, up to 500 numbers per call). It is kept in this process only and never sent to the API:
 
 - the same reference after an OK or unknown result returns that result and sends nothing (`alreadySent` is true for a repeated OK);
 - while the first send is running it returns `SEND_IN_PROGRESS`;
 - an API or network error frees the reference;
 - the same reference with other numbers, message, sender ID or test mode returns `REFERENCE_REUSED` and nothing is sent, also while the first send is running (the order of the numbers and duplicates do not count): use a new reference for each new message;
-- a reference with more than 200 numbers is refused and nothing is sent;
+- a reference with more than 500 numbers is refused and nothing is sent;
 - only the last 1000 references are remembered; the oldest finished ones are dropped, and one whose send is still running is always kept.
 
 ```kotlin
@@ -214,11 +214,11 @@ if (result.code == "UNKNOWN_OUTCOME") {
 }
 ```
 
-In a bulk send, a lost batch appears in `errors` with the code `UNKNOWN_OUTCOME` and the other batches are still sent. `send()` with more than 200 numbers then reports `UNKNOWN_OUTCOME` as its code.
+In a bulk send, a lost batch appears in `errors` with the code `UNKNOWN_OUTCOME` and the other batches are still sent. `send()` with more than 500 numbers then reports `UNKNOWN_OUTCOME` as its code.
 
 ### `sendBulk(mobiles, message, sender?)`
 
-Send to >200 numbers with automatic batching.
+Send to >500 numbers with automatic batching.
 
 ```kotlin
 val result: BulkSendResult = sms.sendBulk(phoneList, "Bulk message")
@@ -486,7 +486,7 @@ Sender ID is **case sensitive**: `Kuwait` is not the same as `KUWAIT`.
 - Local phone validation before API calls (no wasted requests)
 - Message cleaning (emojis, HTML, invisible chars, Arabic digits)
 - Empty-after-cleaning detection
-- Auto-batching for >200 numbers
+- Auto-batching for >500 numbers
 - ERR013 (queue full) retry with exponential backoff
 - Balance caching from send responses
 - Error enrichment with developer-friendly action messages

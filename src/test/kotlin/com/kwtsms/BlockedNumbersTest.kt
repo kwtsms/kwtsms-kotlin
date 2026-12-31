@@ -14,7 +14,7 @@ class BlockedNumbersTest {
 
     private val phone = "96550000001"
     private val other = "96550000002"
-    private val many = (0..200).map { (96550000100L + it).toString() }
+    private val many = (0..500).map { (96550000100L + it).toString() }
 
     private val requests = AtomicInteger()
     private var server: HttpServer? = null

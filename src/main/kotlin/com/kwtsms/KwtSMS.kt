@@ -57,7 +57,7 @@ class KwtSMS(
     override fun toString(): String = "KwtSMS(senderId=$senderId, testMode=$testMode)"
 
     companion object {
-        private const val MAX_BATCH_SIZE = 200
+        private const val MAX_BATCH_SIZE = 500
         private const val BATCH_DELAY_MS = 500L
         private val ERR013_RETRY_DELAYS = longArrayOf(30_000L, 60_000L, 120_000L)
         private const val CLIENT_REF_MAX_LENGTH = 128
@@ -211,7 +211,7 @@ class KwtSMS(
      * UNKNOWN_OUTCOME returns the first result and sends nothing; while the first send runs it returns
      * SEND_IN_PROGRESS. After an API or network error the reference is free again.
      *
-     * @param mobile one number, or several separated by commas (200 at most with a reference)
+     * @param mobile one number, or several separated by commas (500 at most with a reference)
      * @param sender Sender ID, or null for the default
      * @param clientRef 1 to 128 characters, or null for none
      */
@@ -287,7 +287,7 @@ class KwtSMS(
             return sendWithClientRef(clientRef, deduplicated, cleanedMessage, sender, invalidEntries)
         }
 
-        // If >200 numbers, use bulk send
+        // If >500 numbers, use bulk send
         if (deduplicated.size > MAX_BATCH_SIZE) {
             val bulkResult = sendBulkInternal(deduplicated, cleanedMessage, sender, invalidEntries)
             // Convert BulkSendResult to SendResult for consistency
@@ -449,7 +449,7 @@ class KwtSMS(
 
     /**
      * Send SMS to a large list of phone numbers with automatic batching.
-     * Numbers are split into batches of 200, with 0.5s delay between batches.
+     * Numbers are split into batches of 500, with 0.5s delay between batches.
      * ERR013 (queue full) is retried up to 3 times with exponential backoff.
      */
     fun sendBulk(mobiles: List<String>, message: String, sender: String? = null): BulkSendResult {
