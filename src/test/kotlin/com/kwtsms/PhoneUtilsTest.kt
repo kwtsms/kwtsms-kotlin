@@ -102,6 +102,11 @@ class PhoneUtilsTest {
     }
 
     @Test
+    fun `normalizePhone - Ivory Coast keeps its 0`() {
+        assertEquals("2250712345678", PhoneUtils.normalizePhone("2250712345678"))
+    }
+
+    @Test
     fun `normalizePhone - Saudi trunk prefix stripped (9660559)`() {
         assertEquals("966559876543", PhoneUtils.normalizePhone("9660559876543"))
     }
