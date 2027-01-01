@@ -195,7 +195,8 @@ object PhoneUtils {
         // A local number of 9 digits or less can start like a foreign code: it keeps its 0
         if (cc != null && normalized.length > 9) {
             val local = normalized.substring(cc.length)
-            if (local.startsWith("0")) {
+            // Some countries keep the 0 (Ivory Coast): a number that is valid with it stays as it is
+            if (local.startsWith("0") && !validatePhoneFormat(normalized).first) {
                 val stripped = local.trimStart('0')
                 normalized = cc + stripped
             }
@@ -300,6 +301,17 @@ object PhoneUtils {
         // Validate against country-specific format rules
         val (formatValid, formatError) = validatePhoneFormat(normalized)
         if (!formatValid) {
+            // A Kuwait number typed without 965 looks like the start of another country's number
+            if (normalized.length == 8 && normalized[0] in "4569" && '+' !in trimmed &&
+                listOf("00", "\u0660\u0660", "\u06f0\u06f0").none { trimmed.startsWith(it) }
+            ) {
+                return Triple(
+                    false,
+                    "'$trimmed' has no country code or is not complete. " +
+                        "For a Kuwait number add 965 in front, for example 965XXXXXXXX",
+                    normalized
+                )
+            }
             return Triple(false, formatError, normalized)
         }
 

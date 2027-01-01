@@ -102,6 +102,25 @@ class PhoneUtilsTest {
     }
 
     @Test
+    fun `validatePhoneInput - Kuwait number without 965`() {
+        for (raw in listOf("98000000", "98100000", "66000000", "41000000", "9800 0000", "098000000")) {
+            val (valid, error, _) = PhoneUtils.validatePhoneInput(raw)
+            assertFalse(valid)
+            assertTrue(error!!.contains("add 965 in front"), raw)
+        }
+        for (raw in listOf("+98000000", "0098000000", "22110000", "980000000", "\u0660\u066098000000")) {
+            val (valid, error, _) = PhoneUtils.validatePhoneInput(raw)
+            assertFalse(valid)
+            assertFalse(error!!.contains("965"), raw)
+        }
+    }
+
+    @Test
+    fun `normalizePhone - Ivory Coast keeps its 0`() {
+        assertEquals("2250712345678", PhoneUtils.normalizePhone("2250712345678"))
+    }
+
+    @Test
     fun `normalizePhone - Saudi trunk prefix stripped (9660559)`() {
         assertEquals("966559876543", PhoneUtils.normalizePhone("9660559876543"))
     }
@@ -330,7 +349,7 @@ class PhoneUtilsTest {
 
     @Test
     fun `validatePhoneInput - Saudi wrong length rejected`() {
-        val (valid, error, _) = PhoneUtils.validatePhoneInput("96655987") // too few local digits
+        val (valid, error, _) = PhoneUtils.validatePhoneInput("+96655987") // too few local digits
         assertFalse(valid)
         assertTrue(error!!.contains("Saudi Arabia"))
     }
