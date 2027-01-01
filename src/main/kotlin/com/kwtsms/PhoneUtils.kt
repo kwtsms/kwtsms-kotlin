@@ -301,6 +301,17 @@ object PhoneUtils {
         // Validate against country-specific format rules
         val (formatValid, formatError) = validatePhoneFormat(normalized)
         if (!formatValid) {
+            // A Kuwait number typed without 965 looks like the start of another country's number
+            if (normalized.length == 8 && normalized[0] in "4569" && '+' !in trimmed &&
+                listOf("00", "\u0660\u0660", "\u06f0\u06f0").none { trimmed.startsWith(it) }
+            ) {
+                return Triple(
+                    false,
+                    "'$trimmed' has no country code or is not complete. " +
+                        "For a Kuwait number add 965 in front, for example 965XXXXXXXX",
+                    normalized
+                )
+            }
             return Triple(false, formatError, normalized)
         }
 
